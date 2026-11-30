@@ -224,9 +224,9 @@
       avisar('Não foi possível carregar os produtos: ' + e.message, true);
       return;
     }
-    dados.config ||= {}; dados.marcas ||= []; dados.categorias ||= []; dados.produtos ||= [];
+    dados.config ||= {}; dados.marcas ||= []; dados.categorias ||= []; dados.produtos ||= []; dados.revistas ||= [];
     status(gh.demo ? 'Modo de teste: nada é publicado' : '');
-    renderLista(); renderListas(); preencherConfig(); preencherTopo();
+    renderLista(); renderListas(); preencherConfig(); preencherTopo(); renderRevistas();
   }
 
   /* ===================== Abas ===================== */
@@ -234,6 +234,7 @@
     const b = e.target.closest('[data-aba]'); if (!b) return;
     document.querySelectorAll('.abas button').forEach(x => x.setAttribute('aria-selected', x === b));
     document.querySelectorAll('.aba').forEach(s => { s.hidden = s.id !== 'aba-' + b.dataset.aba; });
+    if (b.dataset.aba === 'revistas') renderRevistas();
   });
 
   /* ===================== Lista de produtos ===================== */
@@ -587,6 +588,7 @@
       if (!novo || novo === antigo) return;
       dados[tipo][+b.dataset.renomear] = novo;
       dados.produtos.forEach(p => { if (p[campo] === antigo) p[campo] = novo; });
+      if (campo === 'marca') (dados.revistas || []).forEach(r => { if (r.marca === antigo) r.marca = novo; });
     }
     renderListas(); renderLista();
     try { await salvar(`Atualiza ${tipo}`); }
@@ -621,6 +623,155 @@
     dados.config.vitrine = ids;
     try { await salvar('Atualiza destaques do topo'); avisar('Destaques salvos'); }
     catch (_) { dados.config.vitrine = antes; }
+  });
+
+  /* ===================== Revistas (PDF) ===================== */
+  const LIMITE_PDF = 60 * 1024 * 1024; // a API do GitHub não aceita arquivos muito grandes
+  let pdfEscolhido = null;
+
+  function mb(bytes) { return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+
+  function renderRevistas() {
+    opcoes($('#rev-marca'), dados.marcas, $('#rev-marca').value || dados.marcas[0]);
+    const ul = $('#lista-revistas');
+    if (!dados.revistas.length) { ul.innerHTML = '<li class="lista-vazia">Nenhuma revista ainda. Suba a primeira ao lado.</li>'; return; }
+    ul.innerHTML = dados.revistas.map((r, i) => `<li>
+      <span class="rev-capa">${r.capa ? `<img src="${esc(foto(r.capa))}" alt="">` : ''}</span>
+      <span class="rev-texto">
+        <strong>${esc(r.titulo)}</strong>
+        <span>${esc([r.marca, r.tamanho ? mb(r.tamanho) : ''].filter(Boolean).join(' · '))}</span>
+        <a href="${esc(foto(r.arquivo))}" target="_blank" rel="noopener">Abrir PDF</a>
+      </span>
+      <span class="rev-acoes">
+        ${i > 0 ? `<button type="button" data-rev-subir="${i}">Subir na lista</button>` : ''}
+        <button type="button" data-rev-remover="${i}">Remover</button>
+      </span>
+    </li>`).join('');
+  }
+
+  function escolherPdf(arquivo) {
+    if (!arquivo) return;
+    if (arquivo.type !== 'application/pdf' && !/\.pdf$/i.test(arquivo.name)) { avisar('Escolha um arquivo PDF.', true); return; }
+    if (arquivo.size > LIMITE_PDF) {
+      avisar(`Esse PDF tem ${mb(arquivo.size)}. O limite é 60 MB. Diminua o arquivo (por exemplo no site ilovepdf.com, opção “Comprimir PDF”) e tente de novo.`, true);
+      return;
+    }
+    pdfEscolhido = arquivo;
+    $('#soltar-pdf').classList.add('tem-arquivo');
+    $('#pdf-escolhido').innerHTML = `<strong>${esc(arquivo.name)}</strong><br><small>${mb(arquivo.size)} · toque para trocar</small>`;
+    const f = $('#form-revista');
+    if (!f.titulo.value.trim()) f.titulo.value = arquivo.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 70);
+  }
+  $('#input-pdf').addEventListener('change', e => { escolherPdf(e.target.files[0]); e.target.value = ''; });
+  const soltarPdf = $('#soltar-pdf');
+  ['dragenter', 'dragover'].forEach(ev => soltarPdf.addEventListener(ev, e => { e.preventDefault(); soltarPdf.classList.add('sobre'); }));
+  ['dragleave', 'drop'].forEach(ev => soltarPdf.addEventListener(ev, () => soltarPdf.classList.remove('sobre')));
+  soltarPdf.addEventListener('drop', e => { e.preventDefault(); escolherPdf(e.dataTransfer.files[0]); });
+
+  function lerBase64(arquivo) {
+    return new Promise((ok, erro) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result).split(',')[1]);
+      fr.onerror = () => erro(fr.error);
+      fr.readAsDataURL(arquivo);
+    });
+  }
+
+  // Desenha a primeira página do PDF como capa (usa o PDF.js, carregado só quando precisa)
+  let pdfjs = null;
+  function carregarPdfJs() {
+    if (pdfjs) return pdfjs;
+    pdfjs = new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        ok(window.pdfjsLib);
+      };
+      s.onerror = () => { pdfjs = null; erro(new Error('pdf.js')); };
+      document.head.appendChild(s);
+    });
+    return pdfjs;
+  }
+  async function gerarCapa(arquivo) {
+    const lib = await carregarPdfJs();
+    const doc = await lib.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise;
+    const pagina = await doc.getPage(1);
+    const v1 = pagina.getViewport({ scale: 1 });
+    const viewport = pagina.getViewport({ scale: 800 / v1.width });
+    const c = document.createElement('canvas');
+    c.width = Math.round(viewport.width); c.height = Math.round(viewport.height);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pagina.render({ canvasContext: ctx, viewport }).promise;
+    doc.destroy();
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+
+  $('#form-revista').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.reportValidity()) return;
+    if (!pdfEscolhido) { avisar('Escolha o PDF da revista.', true); return; }
+    const btn = $('#btn-revista');
+    btn.disabled = true;
+    try {
+      const titulo = f.titulo.value.trim();
+      const base = `${slug(titulo) || 'revista'}-${Date.now().toString(36)}`;
+      const r = { id: base, titulo, marca: f.marca.value, arquivo: `revistas/${base}.pdf`, tamanho: pdfEscolhido.size, data: new Date().toISOString().slice(0, 10), ativo: true };
+      const arquivos = [];
+      btn.textContent = 'Criando a capa…';
+      try {
+        const capa = await gerarCapa(pdfEscolhido);
+        r.capa = `img/revistas/${base}.jpg`;
+        previas[r.capa] = capa;
+        arquivos.push({ caminho: r.capa, base64: capa.split(',')[1] });
+      } catch (err) { console.warn('Sem capa', err); }
+      btn.textContent = 'Preparando o PDF…';
+      arquivos.push({ caminho: r.arquivo, base64: await lerBase64(pdfEscolhido) });
+      previas[r.arquivo] = URL.createObjectURL(pdfEscolhido);
+      btn.textContent = `Enviando ${mb(pdfEscolhido.size)}…`;
+      dados.revistas.unshift(r);
+      renderRevistas();
+      try {
+        await salvar(`Adiciona revista: ${titulo}`, { fotos: arquivos });
+        avisar('Revista publicada. Aparece no site em cerca de 1 minuto.');
+        f.reset(); pdfEscolhido = null;
+        $('#soltar-pdf').classList.remove('tem-arquivo');
+        $('#pdf-escolhido').innerHTML = '<strong>Escolher o PDF</strong> ou arraste aqui<br><small>Até 60 MB</small>';
+      } catch (_) {
+        dados.revistas = dados.revistas.filter(x => x !== r);
+      }
+      renderRevistas();
+    } catch (err) {
+      avisar('Não foi possível ler esse PDF. Tente outro arquivo.', true);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Publicar revista';
+    }
+  });
+
+  // Remover pede um segundo toque para confirmar
+  $('#lista-revistas').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const copia = dados.revistas.slice();
+    if (b.dataset.revSubir != null) {
+      const i = +b.dataset.revSubir;
+      [dados.revistas[i - 1], dados.revistas[i]] = [dados.revistas[i], dados.revistas[i - 1]];
+      renderRevistas();
+      try { await salvar('Muda a ordem das revistas'); } catch (_) { dados.revistas = copia; renderRevistas(); }
+      return;
+    }
+    if (b.dataset.revRemover != null) {
+      if (!b.classList.contains('confirmar')) {
+        b.classList.add('confirmar'); b.textContent = 'Confirmar';
+        setTimeout(() => { if (b.isConnected) { b.classList.remove('confirmar'); b.textContent = 'Remover'; } }, 4000);
+        return;
+      }
+      const [r] = dados.revistas.splice(+b.dataset.revRemover, 1);
+      renderRevistas();
+      try { await salvar(`Remove revista: ${r.titulo}`, { remover: [r.arquivo, r.capa].filter(Boolean) }); avisar('Revista removida'); }
+      catch (_) { dados.revistas = copia; renderRevistas(); }
+    }
   });
 
   /* ===================== Contato ===================== */

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/admin.css?v=20261130b">
+  <link rel="stylesheet" href="../assets/admin.css?v=20261130c">
 </head>
 <body>
 
@@ -54,6 +54,7 @@
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="produtos" aria-selected="true">Produtos</button>
       <button role="tab" data-aba="topo" aria-selected="false">Destaques do topo</button>
+      <button role="tab" data-aba="revistas" aria-selected="false">Revistas</button>
       <button role="tab" data-aba="listas" aria-selected="false">Categorias e marcas</button>
       <button role="tab" data-aba="config" aria-selected="false">Contato e faixa</button>
     </nav>
@@ -86,6 +87,27 @@
           </div>
           <button class="btn btn-primario">Salvar destaques</button>
         </form>
+      </section>
+
+      <!-- Revistas -->
+      <section class="aba" id="aba-revistas" hidden>
+        <div class="colunas colunas-revistas">
+          <form class="cartao" id="form-revista">
+            <h2>Subir revista</h2>
+            <p class="dica">Envie o PDF da revista do ciclo. Os clientes podem ver no site ou baixar. A capa é criada sozinha a partir da primeira página.</p>
+            <label class="campo"><span>Nome da revista *</span><input name="titulo" required maxlength="70" placeholder="Ex.: Revista Natura Ciclo 17"></label>
+            <label class="campo"><span>Marca</span><select name="marca" id="rev-marca"></select></label>
+            <label class="soltar soltar-pdf" id="soltar-pdf">
+              <input type="file" accept="application/pdf,.pdf" id="input-pdf">
+              <span id="pdf-escolhido"><strong>Escolher o PDF</strong> ou arraste aqui<br><small>Até 60 MB</small></span>
+            </label>
+            <button class="btn btn-primario" id="btn-revista">Publicar revista</button>
+          </form>
+          <div class="cartao">
+            <h2>No site agora</h2>
+            <ul class="revistas-admin" id="lista-revistas"></ul>
+          </div>
+        </div>
       </section>
 
       <!-- Categorias e marcas -->
@@ -198,7 +220,7 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="../assets/comum.js?v=20261130b"></script>
-  <script src="../assets/admin.js?v=20261130b"></script>
+  <script src="../assets/comum.js?v=20261130c"></script>
+  <script src="../assets/admin.js?v=20261130c"></script>
 </body>
 </html>

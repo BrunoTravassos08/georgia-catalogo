@@ -282,6 +282,53 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .erro { grid-column: 1 / -1; padding: 40px 0; color: var(--tinta-suave); }
 .vazio { text-align: center; padding: 48px 0; color: var(--tinta-suave); }
 
+/* ---------- Revistas ---------- */
+.revistas { padding: 0 clamp(16px, 4vw, 48px) 64px; scroll-margin-top: 64px; }
+.revistas-lista {
+  list-style: none; margin: 28px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px) clamp(14px, 2vw, 28px);
+}
+.revista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.revista-capa {
+  position: relative; display: block; aspect-ratio: 210 / 277; overflow: hidden;
+  border-radius: 3px 8px 8px 3px; background: var(--branco);
+  box-shadow: 0 1px 2px rgba(46, 20, 38, .12), 0 18px 30px -18px rgba(46, 20, 38, .55);
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s;
+}
+/* lombada: sombra fina do lado esquerdo, como revista impressa */
+.revista-capa::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 14px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), rgba(255, 255, 255, .18) 40%, transparent);
+}
+.revista-capa img { width: 100%; height: 100%; object-fit: cover; }
+.revista-capa:hover { transform: translateY(-4px) rotate(-.6deg); box-shadow: 0 1px 2px rgba(46, 20, 38, .12), 0 26px 36px -18px rgba(46, 20, 38, .6); }
+.revista-sem-capa {
+  display: grid; place-items: center; width: 100%; height: 100%; padding: 16px; text-align: center;
+  background: var(--po-escuro); font: italic 500 1.6rem/1.1 var(--display); color: var(--amora);
+}
+.revista-info { display: grid; gap: 2px; }
+.revista-info h3 { margin: 0; font: 500 1.18rem/1.2 var(--display); }
+.revista-meta { color: var(--tinta-suave); font-size: .82rem; }
+.revista-botoes { display: flex; gap: 8px; margin-top: auto; }
+.revista-botoes .btn { flex: 1; min-height: 42px; padding-inline: 12px; font-size: .92rem; }
+@media (max-width: 1000px) { .revistas-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .revistas { padding-bottom: 36px; }
+  .revistas .catalogo-cabeca { flex-direction: column; gap: 6px; }
+  .revistas .catalogo-cabeca h2 { font-size: 2.2rem; }
+  .revistas-lista {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 20px -16px 0; padding: 4px 16px 18px; gap: 14px; scroll-padding-inline: 16px;
+  }
+  .revistas-lista::-webkit-scrollbar { display: none; }
+  .revista { flex: 0 0 46%; scroll-snap-align: start; gap: 10px; }
+  .revista-info h3 { font-size: 1rem; }
+  .revista-botoes .btn { min-height: 40px; }
+  .revista:only-child { flex-basis: 60%; }
+  .revista-botoes { flex-direction: column; }
+  .revista-capa:hover { transform: none; }
+}
+
 /* ---------- Como comprar ---------- */
 .como {
   margin: 0 clamp(16px, 4vw, 48px) 64px; padding: clamp(28px, 5vw, 56px);

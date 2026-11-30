@@ -191,3 +191,25 @@ legend + * { clear: both; }
 .slot-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .slot select { font-size: .9rem; }
 @media (max-width: 700px) { .topo-slots { grid-template-columns: 1fr; } .slot-foto { max-width: 180px; } }
+
+/* Revistas */
+.colunas-revistas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+#form-revista { display: grid; gap: 12px; }
+#form-revista .dica { margin: 0; }
+.soltar-pdf { position: relative; min-height: 110px; }
+.soltar-pdf.tem-arquivo { border-style: solid; border-color: var(--amora); background: #fff; color: var(--tinta); }
+.revistas-admin { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.revistas-admin li { display: flex; gap: 14px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--po-escuro); }
+.revistas-admin li:last-child { border-bottom: 0; }
+.rev-capa { width: 58px; aspect-ratio: 210 / 277; flex: none; border-radius: 2px 5px 5px 2px; overflow: hidden; background: var(--po); box-shadow: 0 6px 12px -6px rgba(46, 20, 38, .45); }
+.rev-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rev-texto { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.rev-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rev-texto span { color: var(--tinta-suave); font-size: .86rem; }
+.rev-texto a { color: var(--amora); font-size: .86rem; font-weight: 600; }
+.rev-acoes { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.rev-acoes button { border: 0; background: none; color: var(--amora); font-weight: 600; font-size: .86rem; padding: 6px 8px; border-radius: 8px; white-space: nowrap; }
+.rev-acoes button:hover { background: var(--po); }
+.rev-acoes button.confirmar { background: var(--perigo); color: #fff; }
+.revistas-admin .lista-vazia { display: block; padding: 24px 12px; }
+@media (max-width: 700px) { .colunas-revistas { grid-template-columns: 1fr; } }
