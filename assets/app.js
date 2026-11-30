@@ -284,6 +284,8 @@
     $('#m-opcoes').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', i === tamIdx));
 
     const temPreco = typeof valor === 'number';
+    $('#m-bp-preco').textContent = temPreco ? preco(valor * qtd) : 'Consulte';
+    $('#m-bp-info').textContent = [qtd > 1 ? `${qtd} unidades` : '1 unidade', t?.rotulo].filter(Boolean).join(' · ');
     $('#m-menos').disabled = qtd <= 1;
     $('#m-total').hidden = !(qtd > 1 && temPreco);
     $('#m-total').textContent = temPreco ? `Total: ${preco(valor * qtd)} (${qtd} × ${preco(valor)})` : '';
@@ -401,6 +403,59 @@
     else fechar({ voltar: false });
   }
   window.addEventListener('popstate', abrirPeloEndereco);
+
+  /* ---------- Celular: barra inferior e gesto de fechar ---------- */
+  const tabs = document.querySelectorAll('.tabbar .tab[data-tab]');
+  function marcarTab(nome) { tabs.forEach(t => t.toggleAttribute('aria-current', t.dataset.tab === nome)); }
+  document.querySelector('.tabbar').addEventListener('click', e => {
+    const t = e.target.closest('.tab[data-tab]'); if (!t) return;
+    const nome = t.dataset.tab;
+    if (nome === 'inicio') { e.preventDefault(); scrollTo({ top: 0, behavior: reduzMovimento ? 'auto' : 'smooth' }); }
+    if (nome === 'buscar') {
+      $('#catalogo').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+      setTimeout(() => $('#busca').focus({ preventScroll: true }), reduzMovimento ? 0 : 450);
+    }
+    marcarTab(nome);
+  });
+  // Marca a aba conforme a parte da página que está na tela
+  addEventListener('scroll', () => {
+    if (document.activeElement === $('#busca')) return;
+    const y = innerHeight * 0.4;
+    const como = document.querySelector('.como').getBoundingClientRect().top;
+    const cat = $('#catalogo').getBoundingClientRect().top;
+    marcarTab(como < y ? 'como' : cat < y ? 'catalogo' : 'inicio');
+  }, { passive: true });
+  $('#busca').addEventListener('focus', () => marcarTab('buscar'));
+
+  // Arrastar o produto para baixo fecha (celular)
+  (() => {
+    const caixa = $('.modal-caixa');
+    let y0 = null, dy = 0, arrastando = false;
+    caixa.addEventListener('touchstart', e => {
+      if (!matchMedia('(max-width: 720px)').matches || caixa.scrollTop > 0) { y0 = null; return; }
+      if (e.target.closest('#m-foto') && !e.target.closest('.alca')) {
+        // na foto, só arrasta se o gesto for claramente vertical (decidido no move)
+      }
+      y0 = e.touches[0].clientY; dy = 0; arrastando = false;
+      caixa._x0 = e.touches[0].clientX;
+    }, { passive: true });
+    caixa.addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      const dx = Math.abs(e.touches[0].clientX - caixa._x0);
+      if (!arrastando && (dy < 8 || dx > dy)) return;
+      arrastando = true;
+      caixa.style.transition = 'none';
+      caixa.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    }, { passive: true });
+    caixa.addEventListener('touchend', () => {
+      if (y0 == null) return;
+      caixa.style.transition = '';
+      if (arrastando && dy > 110) { caixa.style.transform = ''; fechar(); }
+      else caixa.style.transform = '';
+      y0 = null; arrastando = false;
+    });
+  })();
 
   let tAviso;
   function avisar(t) {
