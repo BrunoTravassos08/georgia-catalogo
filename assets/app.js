@@ -22,7 +22,6 @@
     aplicarConfig();
     montarVitrine();
     montarFiltros();
-    montarRevistas();
     renderizar();
     abrirPeloEndereco();
   }
@@ -44,38 +43,6 @@
     }
     const info = [c.cidade, c.whatsappExibicao].filter(Boolean).join(' · ');
     if (info) $('#rodape-info').textContent = 'Revendedora Natura, O Boticário e Avon · ' + info;
-  }
-
-  /* ---------- Revistas em PDF ---------- */
-  function tamanhoArquivo(bytes) {
-    if (!bytes) return '';
-    return bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1).replace('.', ',') + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
-  }
-  function montarRevistas() {
-    const lista = (dados.revistas || []).filter(r => r.ativo !== false && r.arquivo);
-    if (!lista.length) return;
-    $('#revistas').hidden = false;
-    document.querySelectorAll('[data-so-revistas]').forEach(el => { el.hidden = false; });
-    $('#revistas-lista').innerHTML = lista.map(r => {
-      const pdf = esc(img(r.arquivo));
-      const nomeArq = esc((slug(r.titulo) || 'revista') + '.pdf');
-      const l = logo(r.marca);
-      const capa = r.capa
-        ? `<img src="${esc(img(r.capa))}" alt="" loading="lazy">`
-        : `<span class="revista-sem-capa">${esc(r.marca || 'Revista')}</span>`;
-      return `<li class="revista">
-        <a class="revista-capa" href="${pdf}" target="_blank" rel="noopener" aria-label="Ver ${esc(r.titulo)}">${capa}</a>
-        <div class="revista-info">
-          ${r.marca ? `<span class="card-marca">${l ? `<img src="${esc(img(l))}" alt="">` : ''}${esc(r.marca)}</span>` : ''}
-          <h3>${esc(r.titulo)}</h3>
-          <span class="revista-meta">PDF${r.tamanho ? ' · ' + tamanhoArquivo(r.tamanho) : ''}</span>
-        </div>
-        <div class="revista-botoes">
-          <a class="btn btn-primario" href="${pdf}" target="_blank" rel="noopener">Ver revista</a>
-          <a class="btn btn-contorno" href="${pdf}" download="${nomeArq}">Baixar</a>
-        </div>
-      </li>`;
-    }).join('');
   }
 
   /* ---------- Vitrine do topo (produtos em destaque) ---------- */
@@ -444,7 +411,7 @@
     const t = e.target.closest('.tab[data-tab]'); if (!t) return;
     const nome = t.dataset.tab;
     if (nome === 'inicio') { e.preventDefault(); scrollTo({ top: 0, behavior: reduzMovimento ? 'auto' : 'smooth' }); }
-    if (nome === 'buscar') {
+    if (nome === 'buscar' && $('#busca')) {
       $('#catalogo').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
       setTimeout(() => $('#busca').focus({ preventScroll: true }), reduzMovimento ? 0 : 450);
     }

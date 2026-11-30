@@ -282,11 +282,16 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .erro { grid-column: 1 / -1; padding: 40px 0; color: var(--tinta-suave); }
 .vazio { text-align: center; padding: 48px 0; color: var(--tinta-suave); }
 
-/* ---------- Revistas ---------- */
-.revistas { padding: 0 clamp(16px, 4vw, 48px) 64px; scroll-margin-top: 64px; }
+/* ---------- Página de revistas ---------- */
+.link-topo[aria-current="page"] { color: var(--amora); font-weight: 600; }
+.pagina-revistas { padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 48px) 72px; min-height: 70vh; }
+.revistas-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; }
+.revistas-topo h1 { margin: 0; font: italic 500 clamp(3rem, 8vw, 6rem)/.95 var(--display); letter-spacing: -.02em; }
+.revistas-topo p { margin: 0; max-width: 46ch; color: var(--tinta-suave); }
+.revistas-marcas { margin-top: 28px; }
 .revistas-lista {
-  list-style: none; margin: 28px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px) clamp(14px, 2vw, 28px);
+  list-style: none; margin: 32px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 44px) clamp(14px, 2vw, 28px);
 }
 .revista { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .revista-capa {
@@ -307,25 +312,22 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   background: var(--po-escuro); font: italic 500 1.6rem/1.1 var(--display); color: var(--amora);
 }
 .revista-info { display: grid; gap: 2px; }
-.revista-info h3 { margin: 0; font: 500 1.18rem/1.2 var(--display); }
+.revista-info h2 { margin: 0; font: 500 1.18rem/1.2 var(--display); }
 .revista-meta { color: var(--tinta-suave); font-size: .82rem; }
 .revista-botoes { display: flex; gap: 8px; margin-top: auto; }
 .revista-botoes .btn { flex: 1; min-height: 42px; padding-inline: 12px; font-size: .92rem; }
+.revistas-vazio { margin-top: 40px; padding: clamp(32px, 6vw, 64px) 24px; text-align: center; background: var(--branco); border-radius: 24px; display: grid; justify-items: center; gap: 18px; }
+.revistas-vazio p { margin: 0; font: italic 500 clamp(1.4rem, 3vw, 2rem)/1.2 var(--display); }
 @media (max-width: 1000px) { .revistas-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
-  .revistas { padding-bottom: 36px; }
-  .revistas .catalogo-cabeca { flex-direction: column; gap: 6px; }
-  .revistas .catalogo-cabeca h2 { font-size: 2.2rem; }
-  .revistas-lista {
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin: 20px -16px 0; padding: 4px 16px 18px; gap: 14px; scroll-padding-inline: 16px;
-  }
-  .revistas-lista::-webkit-scrollbar { display: none; }
-  .revista { flex: 0 0 46%; scroll-snap-align: start; gap: 10px; }
-  .revista-info h3 { font-size: 1rem; }
+  .pagina-revistas { padding-top: 18px; }
+  .revistas-topo h1 { font-size: 3.2rem; }
+  .revistas-marcas { margin-top: 20px; }
+  .revistas-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; margin-top: 22px; }
+  .revista { gap: 10px; }
+  .revista-info h2 { font-size: 1rem; }
+  .revista-botoes { flex-direction: column; gap: 6px; }
   .revista-botoes .btn { min-height: 40px; }
-  .revista:only-child { flex-basis: 60%; }
-  .revista-botoes { flex-direction: column; }
   .revista-capa:hover { transform: none; }
 }
 
