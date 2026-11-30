@@ -177,7 +177,7 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 }
 .vitrine-item {
   position: relative; padding: 0; border: 0; background: var(--branco);
-  border-radius: var(--arco); overflow: hidden; box-shadow: var(--sombra);
+  border-radius: var(--arco); overflow: hidden; box-shadow: var(--sombra), 0 0 0 2px rgba(164, 123, 54, .55);
   aspect-ratio: 3 / 5;
   transition: transform .35s cubic-bezier(.2, .7, .2, 1);
 }
