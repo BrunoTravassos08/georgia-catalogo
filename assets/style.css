@@ -745,3 +745,4 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   .faixa-trilho, .vitrine-item::after, .zap-flutuante::before { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.hero.sem-vitrine .hero-arco { display: none; }

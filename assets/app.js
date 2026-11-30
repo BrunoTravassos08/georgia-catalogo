@@ -54,6 +54,10 @@
     const lista = [...escolhidos];
     while (lista.length < 3 && reserva.length) { const p = reserva.shift(); if (!lista.includes(p)) lista.push(p); }
     if (!dados.config?.vitrine?.length && lista.length === 3) lista.splice(0, 2, lista[1], lista[0]); // sem escolha: o 1º destaque vai para o meio
+    const semDestaques = !lista.length;
+    $('#vitrine').hidden = semDestaques;
+    document.querySelector('.vitrine-titulo').hidden = semDestaques;
+    document.querySelector('.hero').classList.toggle('sem-vitrine', semDestaques);
     $('#vitrine').innerHTML = lista.slice(0, 3).map((p, i) => {
       const valor = precoBase(p);
       return `
@@ -163,6 +167,11 @@
     const inicio = (pagina - 1) * porPagina;
     $('#contagem').textContent = n === 1 ? '1 produto' : `${n} produtos`;
     $('#vazio').hidden = n > 0;
+    const catalogoVazio = !produtos.length;
+    $('#vazio p').textContent = catalogoVazio ? 'Os produtos estão chegando. Enquanto isso, me chame no WhatsApp e eu te conto o que tenho.' : 'Nenhum produto encontrado com esses filtros.';
+    $('#limpar').hidden = catalogoVazio;
+    $('#vazio-zap').hidden = !catalogoVazio;
+    $('#filtros').hidden = catalogoVazio;
     renderPaginacao(total);
     $('#grade').innerHTML = lista.slice(inicio, inicio + porPagina).map(p => {
       const capa = p.imagens?.[0];

@@ -654,6 +654,12 @@
   }
   function preencherTopo() {
     const { ok, v } = vitrineAtual();
+    const vazio = ok.length < 3;
+    $('#form-topo .dica').textContent = vazio
+      ? 'Cadastre pelo menos 3 produtos ativos com foto para escolher os destaques do topo. Enquanto isso, o topo do site aparece sem destaques.'
+      : 'Escolha os 3 perfumes que aparecem no topo do site. O do meio fica maior, com o selo “Top 1”.';
+    $('#form-topo .topo-slots').hidden = vazio;
+    $('#form-topo button').hidden = vazio;
     ['v0', 'v1', 'v2'].forEach((k, i) => {
       $('#' + k).innerHTML = ok.map(p => `<option value="${esc(p.id)}" ${p.id === v[i] ? 'selected' : ''}>${esc(p.nome)} (${esc(p.marca)})</option>`).join('');
       fotoSlot(k);
