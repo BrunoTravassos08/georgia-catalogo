@@ -241,6 +241,8 @@
   $('#busca').addEventListener('input', renderLista);
   $('#filtro-status').addEventListener('change', renderLista);
 
+  const selecionados = new Set();
+  let visiveis = [];
   function renderLista() {
     if (document.getElementById('v0')) preencherTopo();
     const termo = semAcento($('#busca').value.trim());
@@ -254,7 +256,8 @@
     $('#resumo').textContent = `${todos.length} produtos cadastrados, ${ativos} ativos no site${zerados ? `, ${zerados} esgotado${zerados > 1 ? 's' : ''}` : ''}.`;
 
     $('#lista').innerHTML = lista.length ? lista.map(p => `
-      <li class="item ${p.ativo === false ? 'inativo' : ''}" data-id="${esc(p.id)}">
+      <li class="item ${p.ativo === false ? 'inativo' : ''} ${selecionados.has(p.id) ? 'selecionado' : ''}" data-id="${esc(p.id)}">
+        <label class="item-sel"><input type="checkbox" data-sel ${selecionados.has(p.id) ? 'checked' : ''} aria-label="Selecionar ${esc(p.nome)}"></label>
         <button class="item-abrir" data-editar>
           <span class="item-foto">${p.imagens?.[0] ? `<img src="${esc(foto(p.imagens[0]))}" alt="" loading="lazy">` : ''}</span>
           <span class="item-texto">
@@ -275,7 +278,55 @@
         </label>
       </li>`).join('')
       : `<li class="lista-vazia">${todos.length ? 'Nenhum produto com esse filtro.' : 'Nenhum produto ainda. Toque em “Novo produto” para começar.'}</li>`;
+    visiveis = lista.map(p => p.id);
+    atualizarSelecao();
   }
+
+  /* Seleção para excluir vários de uma vez */
+  function atualizarSelecao() {
+    for (const id of [...selecionados]) if (!dados.produtos.some(p => p.id === id)) selecionados.delete(id);
+    const n = selecionados.size;
+    const b = $('#excluir-lote');
+    b.disabled = !n;
+    b.textContent = n ? `Excluir selecionados (${n})` : 'Excluir selecionados';
+    const todos = $('#sel-todos');
+    const marcados = visiveis.filter(id => selecionados.has(id)).length;
+    todos.checked = visiveis.length > 0 && marcados === visiveis.length;
+    todos.indeterminate = marcados > 0 && marcados < visiveis.length;
+    todos.disabled = !visiveis.length;
+  }
+  $('#lista').addEventListener('change', e => {
+    if (!e.target.matches('[data-sel]')) return;
+    const li = e.target.closest('.item');
+    if (e.target.checked) selecionados.add(li.dataset.id); else selecionados.delete(li.dataset.id);
+    li.classList.toggle('selecionado', e.target.checked);
+    atualizarSelecao();
+  });
+  $('#sel-todos').addEventListener('change', e => {
+    visiveis.forEach(id => e.target.checked ? selecionados.add(id) : selecionados.delete(id));
+    renderLista();
+  });
+  $('#excluir-lote').addEventListener('click', async () => {
+    const alvo = dados.produtos.filter(p => selecionados.has(p.id));
+    if (!alvo.length) return;
+    const nomes = alvo.slice(0, 8).map(p => '• ' + p.nome).join('\n') + (alvo.length > 8 ? `\n… e mais ${alvo.length - 8}` : '');
+    if (!confirm(`Excluir ${alvo.length} produto${alvo.length > 1 ? 's' : ''}? Isso não pode ser desfeito.\n\n${nomes}\n\nSe quiser só tirar do site por um tempo, use o botão Ativo.`)) return;
+    const anterior = [...dados.produtos];
+    const ids = new Set(alvo.map(p => p.id));
+    const fotosUsadas = new Set(dados.produtos.filter(p => !ids.has(p.id)).flatMap(p => p.imagens || []));
+    const remover = [...new Set(alvo.flatMap(p => p.imagens || []))].filter(c => c.startsWith('img/produtos/') && !fotosUsadas.has(c));
+    dados.produtos = dados.produtos.filter(p => !ids.has(p.id));
+    const b = $('#excluir-lote'); b.disabled = true; b.textContent = 'Excluindo…';
+    try {
+      await salvar(`Exclui ${alvo.length} produto${alvo.length > 1 ? 's' : ''}: ${alvo.map(p => p.nome).join(', ')}`.slice(0, 300), { remover });
+      selecionados.clear();
+      renderLista();
+      avisar(`${alvo.length} produto${alvo.length > 1 ? 's excluídos' : ' excluído'}`);
+    } catch (_) {
+      dados.produtos = anterior;
+      renderLista();
+    }
+  });
 
   $('#lista').addEventListener('click', e => {
     const li = e.target.closest('.item'); if (!li) return;

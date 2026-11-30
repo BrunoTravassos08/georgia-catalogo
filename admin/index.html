@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/admin.css?v=20261130j">
+  <link rel="stylesheet" href="../assets/admin.css?v=20261130k">
 </head>
 <body>
 
@@ -71,8 +71,12 @@
             <option value="inativo">Só inativos</option>
           </select>
           <button class="btn btn-primario" id="novo">+ Novo produto</button>
+          <button class="btn btn-perigo" id="excluir-lote" disabled>Excluir selecionados</button>
         </div>
-        <p class="resumo" id="resumo"></p>
+        <div class="resumo-linha">
+          <label class="sel-todos"><input type="checkbox" id="sel-todos"> Selecionar todos</label>
+          <p class="resumo" id="resumo"></p>
+        </div>
         <ul class="lista" id="lista"></ul>
       </section>
 
@@ -230,7 +234,7 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="../assets/comum.js?v=20261130j"></script>
-  <script src="../assets/admin.js?v=20261130j"></script>
+  <script src="../assets/comum.js?v=20261130k"></script>
+  <script src="../assets/admin.js?v=20261130k"></script>
 </body>
 </html>
