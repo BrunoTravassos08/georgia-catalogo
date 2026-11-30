@@ -226,7 +226,7 @@
     }
     dados.config ||= {}; dados.marcas ||= []; dados.categorias ||= []; dados.produtos ||= [];
     status(gh.demo ? 'Modo de teste: nada é publicado' : '');
-    renderLista(); renderListas(); preencherConfig();
+    renderLista(); renderListas(); preencherConfig(); preencherTopo();
   }
 
   /* ===================== Abas ===================== */
@@ -241,6 +241,7 @@
   $('#filtro-status').addEventListener('change', renderLista);
 
   function renderLista() {
+    if (document.getElementById('v0')) preencherTopo();
     const termo = semAcento($('#busca').value.trim());
     const st = $('#filtro-status').value;
     const todos = dados.produtos;
@@ -592,19 +593,60 @@
     catch (_) { dados = copia; renderListas(); renderLista(); }
   });
 
+  /* ===================== Destaques do topo ===================== */
+  function vitrineAtual() {
+    const ok = dados.produtos.filter(p => p.ativo !== false && p.imagens?.length);
+    const v = (dados.config.vitrine || []).filter(id => ok.some(p => p.id === id));
+    for (const p of [...ok.filter(p => p.destaque), ...ok]) { if (v.length >= 3) break; if (!v.includes(p.id)) v.push(p.id); }
+    if (!dados.config.vitrine?.length && v.length === 3) [v[0], v[1]] = [v[1], v[0]];
+    return { ok, v };
+  }
+  function preencherTopo() {
+    const { ok, v } = vitrineAtual();
+    ['v0', 'v1', 'v2'].forEach((k, i) => {
+      $('#' + k).innerHTML = ok.map(p => `<option value="${esc(p.id)}" ${p.id === v[i] ? 'selected' : ''}>${esc(p.nome)} (${esc(p.marca)})</option>`).join('');
+      fotoSlot(k);
+    });
+  }
+  function fotoSlot(k) {
+    const p = dados.produtos.find(x => x.id === $('#' + k).value);
+    $('#foto-' + k).innerHTML = p?.imagens?.[0] ? `<img src="${esc(foto(p.imagens[0]))}" alt="">` : '';
+  }
+  ['v0', 'v1', 'v2'].forEach(k => $('#' + k).addEventListener('change', () => fotoSlot(k)));
+  $('#form-topo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const ids = ['v0', 'v1', 'v2'].map(k => $('#' + k).value);
+    if (new Set(ids).size < ids.length) { avisar('Escolha 3 produtos diferentes.', true); return; }
+    const antes = dados.config.vitrine;
+    dados.config.vitrine = ids;
+    try { await salvar('Atualiza destaques do topo'); avisar('Destaques salvos'); }
+    catch (_) { dados.config.vitrine = antes; }
+  });
+
   /* ===================== Contato ===================== */
   function preencherConfig() {
     const f = $('#form-config');
     for (const k of ['nome', 'whatsapp', 'whatsappExibicao', 'cidade']) f[k].value = dados.config[k] || '';
+    const b = dados.config.banner || {};
+    f.bannerAtivo.checked = b.ativo !== false && !!b.titulo;
+    f.bannerTitulo.value = b.titulo || '';
+    f.bannerTexto.value = b.texto || '';
+    f.bannerBotao.value = b.botao || '';
   }
   $('#form-config').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target;
-    const antes = { ...dados.config };
+    const antes = JSON.parse(JSON.stringify(dados.config));
     f.whatsapp.value = f.whatsapp.value.replace(/\D/g, '');
     if (!f.reportValidity()) return;
     for (const k of ['nome', 'whatsapp', 'whatsappExibicao', 'cidade']) dados.config[k] = f[k].value.trim();
-    try { await salvar('Atualiza contato'); avisar('Contato salvo'); }
+    dados.config.banner = {
+      ativo: f.bannerAtivo.checked,
+      titulo: f.bannerTitulo.value.trim(),
+      texto: f.bannerTexto.value.trim(),
+      botao: f.bannerBotao.value.trim(),
+    };
+    try { await salvar('Atualiza contato e faixa'); avisar('Salvo'); }
     catch (_) { dados.config = antes; }
   });
 

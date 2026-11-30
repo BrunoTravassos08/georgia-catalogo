@@ -4,78 +4,148 @@
     "whatsapp": "558198051612",
     "whatsappExibicao": "(81) 9805-1612",
     "cidade": "Recife, PE",
-    "instagram": ""
+    "instagram": "",
+    "banner": {
+      "ativo": true,
+      "titulo": "Presente de Natal com perfume",
+      "texto": "Me chame no WhatsApp que eu ajudo a escolher a fragrância certa e embalo para presente.",
+      "botao": "Pedir ajuda para escolher"
+    }
   },
-  "marcas": ["Natura", "O Boticário", "Avon"],
-  "categorias": ["Perfume feminino", "Perfume masculino", "Hidratante", "Lingerie"],
+  "marcas": [
+    "Natura",
+    "O Boticário",
+    "Avon"
+  ],
+  "categorias": [
+    "Perfume feminino",
+    "Perfume masculino",
+    "Lingerie"
+  ],
   "produtos": [
     {
-      "id": "kaiak-classico",
-      "nome": "Kaiak Clássico Masculino",
-      "marca": "Natura",
-      "categoria": "Perfume masculino",
-      "preco": 139.9,
-      "precoAntigo": 169.9,
-      "selo": "Black Friday",
-      "tamanhos": [{ "rotulo": "100 ml", "preco": null }],
-      "descricao": "Fragrância aromática e refrescante, com notas aquáticas e cítricas. Ótimo para o dia a dia e para o calor.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/kaiak.svg"],
-      "ativo": true,
-      "destaque": true
-    },
-    {
-      "id": "essencial-oud",
-      "nome": "Essencial Oud Feminino",
+      "id": "natura-essencial-safran",
+      "nome": "Essencial Safran",
       "marca": "Natura",
       "categoria": "Perfume feminino",
       "preco": 219.9,
       "precoAntigo": null,
-      "selo": "",
-      "tamanhos": [{ "rotulo": "50 ml", "preco": 179.9 }, { "rotulo": "100 ml", "preco": 219.9 }],
-      "descricao": "Deo parfum amadeirado e marcante, para quem gosta de perfume que fica na pele.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/essencial.svg"],
-      "ativo": true,
-      "destaque": true
-    },
-    {
-      "id": "malbec-tradicional",
-      "nome": "Malbec Tradicional",
-      "marca": "O Boticário",
-      "categoria": "Perfume masculino",
-      "preco": 189.9,
-      "precoAntigo": null,
-      "selo": "Mais vendido",
-      "tamanhos": [{ "rotulo": "100 ml", "preco": null }],
-      "descricao": "Desodorante colônia amadeirado, elegante e intenso.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/malbec.svg"],
+      "selo": "Natal",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Deo parfum da linha Essencial, com açafrão em destaque. Quente, envolvente e marcante, ótimo para a noite.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/natura-essencial-safran.jpg"
+      ],
       "ativo": true,
       "destaque": false
     },
     {
-      "id": "lily-edp",
+      "id": "natura-essencial",
+      "nome": "Essencial Feminino",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 199.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Deo parfum da linha Essencial, elegante e sofisticado, no frasco facetado clássico da linha.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/natura-essencial.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "boticario-lily",
       "nome": "Lily Eau de Parfum",
       "marca": "O Boticário",
       "categoria": "Perfume feminino",
       "preco": 259.9,
       "precoAntigo": 289.9,
       "selo": "",
-      "tamanhos": [{ "rotulo": "75 ml", "preco": null }],
-      "descricao": "Floral sofisticado e delicado, um clássico para presentear.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/lily.svg"],
+      "tamanhos": [
+        {
+          "rotulo": "75 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Floral delicado e sofisticado, um clássico para presentear.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/boticario-lily.jpg"
+      ],
       "ativo": true,
       "destaque": true
     },
     {
-      "id": "floratta-hidratante",
-      "nome": "Floratta Rose Loção Hidratante",
-      "marca": "O Boticário",
-      "categoria": "Hidratante",
-      "preco": 59.9,
+      "id": "natura-homem-identidad",
+      "nome": "Natura Homem Identidad",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 179.9,
       "precoAntigo": null,
       "selo": "",
-      "tamanhos": [{ "rotulo": "200 ml", "preco": null }, { "rotulo": "400 ml", "preco": 89.9 }],
-      "descricao": "Hidratação com perfume floral suave, que dura o dia todo.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/floratta.svg"],
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Deo parfum masculino da linha Natura Homem, no frasco preto fosco.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/natura-homem-identidad.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "boticario-the-blend",
+      "nome": "The Blend",
+      "marca": "O Boticário",
+      "categoria": "Perfume masculino",
+      "preco": 229.9,
+      "precoAntigo": null,
+      "selo": "Mais vendido",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Fragrância masculina amadeirada e intensa, no frasco âmbar.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/boticario-the-blend.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "boticario-glamour-secrets-black",
+      "nome": "Glamour Secrets Black",
+      "marca": "O Boticário",
+      "categoria": "Perfume feminino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "75 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Desodorante colônia feminino, sensual e marcante, no frasco com rendinha preta.\n\nPreço de exemplo: confira e ajuste na área de admin.",
+      "imagens": [
+        "img/produtos/boticario-glamour-secrets-black.jpg"
+      ],
       "ativo": true,
       "destaque": false
     },
@@ -87,9 +157,24 @@
       "preco": 79.9,
       "precoAntigo": null,
       "selo": "Novidade",
-      "tamanhos": [{ "rotulo": "P", "preco": null }, { "rotulo": "M", "preco": null }, { "rotulo": "G", "preco": null }],
+      "tamanhos": [
+        {
+          "rotulo": "P",
+          "preco": null
+        },
+        {
+          "rotulo": "M",
+          "preco": null
+        },
+        {
+          "rotulo": "G",
+          "preco": null
+        }
+      ],
       "descricao": "Sutiã com bojo e calcinha em renda, confortável e delicado.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/conjunto.svg"],
+      "imagens": [
+        "img/exemplos/conjunto.svg"
+      ],
       "ativo": true,
       "destaque": false
     },
@@ -101,11 +186,35 @@
       "preco": 69.9,
       "precoAntigo": null,
       "selo": "",
-      "tamanhos": [{ "rotulo": "P", "preco": null }, { "rotulo": "M", "preco": null }, { "rotulo": "G", "preco": null }, { "rotulo": "GG", "preco": null }],
+      "tamanhos": [
+        {
+          "rotulo": "P",
+          "preco": null
+        },
+        {
+          "rotulo": "M",
+          "preco": null
+        },
+        {
+          "rotulo": "G",
+          "preco": null
+        },
+        {
+          "rotulo": "GG",
+          "preco": null
+        }
+      ],
       "descricao": "Body em renda com alças finas.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
-      "imagens": ["img/exemplos/body.svg"],
+      "imagens": [
+        "img/exemplos/body.svg"
+      ],
       "ativo": true,
       "destaque": false
     }
-  ]
+  ],
+  "logosMarcas": {
+    "Natura": "img/marcas/natura.jpg",
+    "O Boticário": "img/marcas/o-boticario.jpg",
+    "Avon": "img/marcas/avon.jpg"
+  }
 }

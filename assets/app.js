@@ -33,27 +33,49 @@
   function aplicarConfig() {
     document.querySelectorAll('[data-zap]').forEach(a => { a.href = zapGeral(); });
     const c = dados.config || {};
+    const b = c.banner;
+    if (b && b.ativo !== false && b.titulo) {
+      $('#banner').hidden = false;
+      $('#banner-titulo').textContent = b.titulo;
+      $('#banner-texto').textContent = b.texto || '';
+      $('#banner-botao').textContent = b.botao || 'Falar comigo';
+      $('#banner-botao').href = zapGeral(`Olá, ${c.nome || 'Georgia'}! Vi no site: "${b.titulo}". Pode me ajudar?`);
+    }
     const info = [c.cidade, c.whatsappExibicao].filter(Boolean).join(' · ');
     if (info) $('#rodape-info').textContent = 'Revendedora Natura, O Boticário e Avon · ' + info;
   }
 
   /* ---------- Vitrine do topo (produtos em destaque) ---------- */
   function montarVitrine() {
-    const destaques = produtos.filter(p => p.destaque && p.imagens?.length).slice(0, 3);
-    const lista = destaques.length ? destaques : produtos.filter(p => p.imagens?.length).slice(0, 3);
-    $('#vitrine').innerHTML = lista.map((p, i) => `
-      <button class="vitrine-item v${i}" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">
+    // Ordem escolhida no admin: [esquerda, meio (Top 1), direita]
+    const comFoto = produtos.filter(p => p.imagens?.length);
+    const escolhidos = (dados.config?.vitrine || []).map(id => comFoto.find(p => p.id === id)).filter(Boolean);
+    const reserva = [...comFoto.filter(p => p.destaque), ...comFoto].filter(p => !escolhidos.includes(p));
+    const lista = [...escolhidos];
+    while (lista.length < 3 && reserva.length) { const p = reserva.shift(); if (!lista.includes(p)) lista.push(p); }
+    if (!dados.config?.vitrine?.length && lista.length === 3) lista.splice(0, 2, lista[1], lista[0]); // sem escolha: o 1º destaque vai para o meio
+    $('#vitrine').innerHTML = lista.slice(0, 3).map((p, i) => {
+      const valor = precoBase(p);
+      return `
+      <button class="vitrine-item v${i}${i === 1 ? ' top1' : ''}" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">
+        ${i === 1 ? '<span class="selo-top">Top 1</span>' : ''}
         <img src="${esc(img(p.imagens[0]))}" alt="" loading="eager">
-        <span class="vitrine-legenda"><em>${esc(p.marca)}</em>${esc(p.nome)}</span>
-      </button>`).join('');
+        <span class="vitrine-legenda"><em>${esc(p.marca)}</em>${esc(p.nome)}${i === 1 && valor != null ? `<b>${preco(valor)}</b>` : ''}</span>
+      </button>`;
+    }).join('');
     $('#vitrine').querySelectorAll('button').forEach(b => b.addEventListener('click', () => abrir(b.dataset.id)));
   }
 
   /* ---------- Filtros ---------- */
+  const logo = m => dados.logosMarcas?.[m];
+
   function montarFiltros() {
     const marcasUsadas = (dados.marcas || []).filter(m => produtos.some(p => p.marca === m));
     $('#filtro-marcas').innerHTML = ['', ...marcasUsadas].map(m =>
-      `<button type="button" data-marca="${esc(m)}" aria-pressed="${filtro.marca === m}">${m ? esc(m) : 'Todas as marcas'}</button>`).join('');
+      `<button type="button" data-marca="${esc(m)}" aria-pressed="${filtro.marca === m}">${m && logo(m) ? `<img src="${esc(img(logo(m)))}" alt="">` : ''}${m ? esc(m) : 'Todas as marcas'}</button>`).join('');
+
+    $('#hero-marcas').innerHTML = marcasUsadas.filter(logo).map(m =>
+      `<button type="button" data-marca="${esc(m)}" title="Ver produtos ${esc(m)}"><img src="${esc(img(logo(m)))}" alt="${esc(m)}"></button>`).join('');
 
     const catsUsadas = (dados.categorias || []).filter(c => produtos.some(p => p.categoria === c));
     $('#filtro-categorias').innerHTML = ['', ...catsUsadas].map(c =>
@@ -65,6 +87,13 @@
     filtro.marca = b.dataset.marca;
     $('#filtro-marcas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderizar();
+  });
+  $('#hero-marcas').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filtro.marca = b.dataset.marca;
+    $('#filtro-marcas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.marca === filtro.marca));
+    renderizar();
+    $('#catalogo').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
   });
   $('#filtro-categorias').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -111,12 +140,25 @@
     return `<span class="preco-atual">${aPartir}${preco(base)}</span>${antigo}`;
   }
 
-  function renderizar() {
+  /* Paginação: 4 fileiras por página (a quantidade por fileira depende da tela) */
+  const FILEIRAS = 4;
+  let pagina = 1;
+  function colunas() {
+    const c = getComputedStyle($('#grade')).gridTemplateColumns.split(' ').filter(Boolean).length;
+    return Math.max(1, c || 4);
+  }
+
+  function renderizar(novaPagina = 1) {
     const lista = filtrar();
     const n = lista.length;
+    const porPagina = colunas() * FILEIRAS;
+    const total = Math.max(1, Math.ceil(n / porPagina));
+    pagina = Math.min(Math.max(1, novaPagina), total);
+    const inicio = (pagina - 1) * porPagina;
     $('#contagem').textContent = n === 1 ? '1 produto' : `${n} produtos`;
     $('#vazio').hidden = n > 0;
-    $('#grade').innerHTML = lista.map(p => {
+    renderPaginacao(total);
+    $('#grade').innerHTML = lista.slice(inicio, inicio + porPagina).map(p => {
       const capa = p.imagens?.[0];
       const tam = (p.tamanhos || []).map(t => t.rotulo).filter(Boolean);
       return `
@@ -127,7 +169,7 @@
             ${p.selo ? `<span class="selo">${esc(p.selo)}</span>` : ''}
           </span>
           <span class="card-info">
-            <span class="card-marca">${esc(p.marca)}</span>
+            <span class="card-marca">${logo(p.marca) ? `<img src="${esc(img(logo(p.marca)))}" alt="">` : ''}${esc(p.marca)}</span>
             <span class="card-nome">${esc(p.nome)}</span>
             ${tam.length ? `<span class="card-tam">${tam.map(esc).join(' / ')}</span>` : ''}
             <span class="card-preco">${textoPreco(p)}</span>
@@ -135,7 +177,42 @@
         </button>
       </li>`;
     }).join('');
+    window.Efeitos?.cards($('#grade'));
   }
+
+  function renderPaginacao(total) {
+    const nav = $('#paginacao');
+    nav.hidden = total < 2;
+    if (total < 2) { nav.innerHTML = ''; return; }
+    const seta = (dir, alvo, rotulo) =>
+      `<button type="button" class="pag-seta" data-pag="${alvo}" aria-label="${rotulo}" ${alvo < 1 || alvo > total ? 'disabled' : ''}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir === 'esq' ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'}"/></svg></button>`;
+    nav.innerHTML = seta('esq', pagina - 1, 'Página anterior') +
+      '<span class="pag-pontos">' + Array.from({ length: total }, (_, i) =>
+        `<button type="button" class="pag-ponto" data-pag="${i + 1}" aria-label="Página ${i + 1}" ${i + 1 === pagina ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('') + '</span>' +
+      seta('dir', pagina + 1, 'Próxima página') +
+      `<span class="pag-texto">Página ${pagina} de ${total}</span>`;
+  }
+
+  $('#paginacao').addEventListener('click', e => {
+    const b = e.target.closest('[data-pag]'); if (!b || b.disabled) return;
+    renderizar(+b.dataset.pag);
+    $('#catalogo').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+  });
+  // Ao mudar o tamanho da tela, a quantidade por fileira muda
+  let ultimaCol = 0, tRes;
+  addEventListener('resize', () => {
+    clearTimeout(tRes);
+    tRes = setTimeout(() => { const c = colunas(); if (c !== ultimaCol) { ultimaCol = c; renderizar(pagina); } }, 200);
+  });
+
+  // Fotos muito mais altas ou mais largas que o card aparecem inteiras, sem corte
+  $('#grade').addEventListener('load', e => {
+    const im = e.target;
+    if (im.tagName !== 'IMG' || !im.naturalWidth) return;
+    const r = im.naturalWidth / im.naturalHeight;
+    im.classList.toggle('inteira', r < 0.65 || r > 1.2);
+  }, true);
 
   $('#grade').addEventListener('click', e => {
     const c = e.target.closest('.card'); if (c) abrir(c.dataset.id);
@@ -143,12 +220,12 @@
 
   /* ---------- Popup do produto ---------- */
   const modal = $('#modal');
-  let atual = null, fotoIdx = 0, tamIdx = 0, focoAnterior = null;
+  let atual = null, fotoIdx = 0, tamIdx = 0, qtd = 1, focoAnterior = null;
 
   function abrir(id, { atualizarEndereco = true } = {}) {
     const p = produtos.find(x => x.id === id);
     if (!p) return;
-    atual = p; fotoIdx = 0; tamIdx = 0;
+    atual = p; fotoIdx = 0; tamIdx = 0; qtd = 1; $('#m-qtd').value = 1;
     focoAnterior = document.activeElement;
 
     const fotos = p.imagens?.length ? p.imagens : [];
@@ -206,17 +283,34 @@
     $('#m-tam-sel').textContent = t?.rotulo || '';
     $('#m-opcoes').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', i === tamIdx));
 
+    const temPreco = typeof valor === 'number';
+    $('#m-menos').disabled = qtd <= 1;
+    $('#m-total').hidden = !(qtd > 1 && temPreco);
+    $('#m-total').textContent = temPreco ? `Total: ${preco(valor * qtd)} (${qtd} × ${preco(valor)})` : '';
+
     const nome = dados.config?.nome || 'Georgia';
     const linhas = [
       `Olá, ${nome}! Tenho interesse neste produto:`,
       ``,
       `*${p.nome}*${t?.rotulo ? ` (${t.rotulo})` : ''}`,
-      [p.marca, typeof valor === 'number' ? preco(valor) : ''].filter(Boolean).join(' · '),
+      `Marca: ${p.marca}`,
+      `Quantidade: ${qtd}`,
+      temPreco ? (qtd > 1 ? `Valor: ${preco(valor)} cada, total ${preco(valor * qtd)}` : `Valor: ${preco(valor)}`) : '',
       ``,
       location.origin + location.pathname + '#p=' + p.id,
     ];
-    $('#m-zap').href = linkZap(dados.config?.whatsapp, linhas.join('\n'));
+    $('#m-zap').href = linkZap(dados.config?.whatsapp, linhas.filter((l, i) => l !== '' || linhas[i - 1] !== '').join('\n'));
   }
+
+  function mudarQtd(n) {
+    qtd = Math.min(99, Math.max(1, Math.round(+n) || 1));
+    $('#m-qtd').value = qtd;
+    atualizarTamanho();
+  }
+  $('#m-menos').addEventListener('click', () => mudarQtd(qtd - 1));
+  $('#m-mais').addEventListener('click', () => mudarQtd(qtd + 1));
+  $('#m-qtd').addEventListener('change', e => mudarQtd(e.target.value));
+  $('#m-qtd').addEventListener('focus', e => e.target.select());
 
   $('#m-opcoes').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -276,7 +370,7 @@
   document.addEventListener('keydown', e => {
     if (modal.hidden) return;
     if (e.key === 'Escape') fechar();
-    if (e.target.closest('#m-opcoes')) return;
+    if (e.target.closest('#m-opcoes, #m-qtd')) return;
     if (e.key === 'ArrowLeft') irFoto(fotoIdx - 1);
     if (e.key === 'ArrowRight') irFoto(fotoIdx + 1);
     if (e.key === 'Tab') prenderFoco(e);

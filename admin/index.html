@@ -53,8 +53,9 @@
 
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="produtos" aria-selected="true">Produtos</button>
+      <button role="tab" data-aba="topo" aria-selected="false">Destaques do topo</button>
       <button role="tab" data-aba="listas" aria-selected="false">Categorias e marcas</button>
-      <button role="tab" data-aba="config" aria-selected="false">Contato</button>
+      <button role="tab" data-aba="config" aria-selected="false">Contato e faixa</button>
     </nav>
 
     <main>
@@ -71,6 +72,20 @@
         </div>
         <p class="resumo" id="resumo"></p>
         <ul class="lista" id="lista"></ul>
+      </section>
+
+      <!-- Destaques do topo -->
+      <section class="aba" id="aba-topo" hidden>
+        <form class="cartao" id="form-topo">
+          <h2>Destaques do topo</h2>
+          <p class="dica">Escolha os 3 perfumes que aparecem no topo do site. O do meio fica maior, com o selo “Top 1”.</p>
+          <div class="topo-slots">
+            <label class="slot"><span>Esquerda</span><span class="slot-foto" id="foto-v0"></span><select id="v0" aria-label="Produto da esquerda"></select></label>
+            <label class="slot slot-top1"><span>Meio · Top 1</span><span class="slot-foto" id="foto-v1"></span><select id="v1" aria-label="Produto do meio, Top 1"></select></label>
+            <label class="slot"><span>Direita</span><span class="slot-foto" id="foto-v2"></span><select id="v2" aria-label="Produto da direita"></select></label>
+          </div>
+          <button class="btn btn-primario">Salvar destaques</button>
+        </form>
       </section>
 
       <!-- Categorias e marcas -->
@@ -103,7 +118,13 @@
           <label class="campo"><span>WhatsApp (com 55 e DDD, só números)</span><input name="whatsapp" inputmode="numeric" required pattern="[0-9]{12,13}" placeholder="558198051612"></label>
           <label class="campo"><span>WhatsApp como aparece no site</span><input name="whatsappExibicao" placeholder="(81) 9805-1612"></label>
           <label class="campo"><span>Cidade</span><input name="cidade" placeholder="Recife, PE"></label>
-          <button class="btn btn-primario">Salvar contato</button>
+          <h2 class="sub">Faixa com foto</h2>
+          <p class="dica">A faixa com a foto dos perfumes que aparece logo depois do topo do site.</p>
+          <label class="interruptor"><input type="checkbox" name="bannerAtivo"><span class="trilho-sw"></span><span>Mostrar a faixa no site</span></label>
+          <label class="campo"><span>Título</span><input name="bannerTitulo" maxlength="60" placeholder="Presente de Natal com perfume"></label>
+          <label class="campo"><span>Texto</span><textarea name="bannerTexto" rows="2" maxlength="160"></textarea></label>
+          <label class="campo"><span>Texto do botão</span><input name="bannerBotao" maxlength="40" placeholder="Falar comigo"></label>
+          <button class="btn btn-primario">Salvar</button>
         </form>
       </section>
     </main>
@@ -159,7 +180,7 @@
 
         <div class="linha-2">
           <label class="campo"><span>Selo <small>opcional</small></span><input name="selo" list="selos" maxlength="24" placeholder="Ex.: Promoção"></label>
-          <label class="check check-destaque"><input type="checkbox" name="destaque"> Mostrar em destaque no topo do site</label>
+          <label class="check check-destaque"><input type="checkbox" name="destaque"> Mostrar entre os primeiros do catálogo</label>
         </div>
         <datalist id="selos">
           <option value="Promoção"><option value="Novidade"><option value="Mais vendido"><option value="Black Friday"><option value="Últimas unidades"><option value="Presente">
