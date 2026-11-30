@@ -7,7 +7,7 @@
 
   // Nome "Georgia" letra por letra
   const nome = document.querySelector('.hero-nome');
-  if (nome && !nome.querySelector('span')) {
+  if (nome && !nome.querySelector('span, img')) {
     const t = nome.textContent;
     nome.setAttribute('aria-label', t);
     nome.innerHTML = [...t].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');

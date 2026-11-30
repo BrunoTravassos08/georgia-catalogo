@@ -80,6 +80,10 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   padding: clamp(24px, 6vw, 72px) clamp(16px, 4vw, 48px) calc(clamp(40px, 7vw, 88px) + 44px);
   min-height: min(82vh, 760px);
 }
+/* Topo branco, combinando com o dourado da marca G Beauty */
+.hero::before { content: ""; position: absolute; inset: -90px 0 0 0; background: #fff; z-index: 0; pointer-events: none; }
+.hero .nevoa { display: none; }
+.hero .hero-fundo { z-index: 0; }
 .hero-texto { position: relative; z-index: 2; min-width: 0; }
 .hero-nome {
   font: italic 500 clamp(5rem, 11.5vw, 12rem)/.82 var(--display);
@@ -88,6 +92,11 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   margin: 0 0 28px -.04em;
   color: var(--tinta);
 }
+.hero-nome-logo { margin: 0 0 10px; line-height: 0; }
+.hero-logo { display: block; width: clamp(260px, 30vw, 430px); height: auto; }
+.fx .hero-logo { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1), filter .9s ease; }
+.fx.fx-pronto .hero-logo { opacity: 1; transform: none; filter: none; }
+.hero-slogan { margin: 0 0 22px; font-size: .82rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #24463a; }
 .hero-sub { max-width: 34ch; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--tinta-suave); margin: 0 0 28px; }
 .hero-botoes { display: flex; flex-wrap: wrap; gap: 12px; }
 
@@ -640,6 +649,9 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   /* Topo compacto */
   .hero { padding: 18px 16px 64px; gap: 18px; }
   .hero-nome { font-size: 4.4rem; margin-bottom: 12px; }
+  .hero-nome-logo { margin-bottom: 6px; }
+  .hero-logo { width: min(62vw, 250px); }
+  .hero-slogan { font-size: .7rem; letter-spacing: .14em; margin-bottom: 14px; }
   .hero-sub { font-size: 1rem; margin-bottom: 18px; }
   .hero-botoes { flex-wrap: nowrap; }
   .hero-botoes .btn { flex: 1; min-height: 46px; padding: 0 14px; }
