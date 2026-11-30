@@ -1,0 +1,616 @@
+(() => {
+  const { preco, esc, img, slug, semAcento } = window.Comum;
+  const $ = s => document.querySelector(s);
+  const BASE = '../';
+  const ARQ = 'produtos.json';
+  const CHAVE = 'georgia-admin';
+
+  /* ===================== Acesso ao GitHub ===================== */
+  // Os produtos ficam em produtos.json no próprio repositório do site.
+  // Cada alteração vira um commit; o GitHub Pages publica em ~1 minuto.
+  const gh = {
+    token: '', dono: '', repo: '', ramo: 'main',
+    demo: new URLSearchParams(location.search).has('demo'),
+
+    async api(caminho, opts = {}) {
+      const r = await fetch(`https://api.github.com/repos/${this.dono}/${this.repo}${caminho}`, {
+        ...opts,
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: 'Bearer ' + this.token,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        cache: 'no-store',
+      });
+      if (!r.ok) {
+        let msg = '';
+        try { msg = (await r.json()).message; } catch (_) {}
+        const e = new Error(msg || 'Erro ' + r.status);
+        e.status = r.status;
+        throw e;
+      }
+      return r.status === 204 ? null : r.json();
+    },
+
+    async entrar() {
+      if (this.demo) return;
+      const info = await this.api('');
+      if (!info.permissions?.push) {
+        const e = new Error('Essa chave não tem permissão para alterar o site.');
+        e.status = 403; throw e;
+      }
+      this.ramo = info.default_branch || 'main';
+    },
+
+    async ler() {
+      if (this.demo) {
+        const salvo = localStorage.getItem(CHAVE + '-demo');
+        if (salvo) return JSON.parse(salvo);
+        return (await fetch(BASE + ARQ, { cache: 'no-store' })).json();
+      }
+      try {
+        const c = await this.api(`/contents/${ARQ}?ref=${encodeURIComponent(this.ramo)}`);
+        if (c.content) return JSON.parse(deBase64(c.content));
+        // Arquivo grande (mais de 1 MB): busca pelo blob
+        const b = await this.api(`/git/blobs/${c.sha}`);
+        return JSON.parse(deBase64(b.content));
+      } catch (e) {
+        if (e.status === 404) return { config: {}, marcas: [], categorias: [], produtos: [] };
+        throw e;
+      }
+    },
+
+    // arquivos: [{ caminho, base64 }] ; remover: [caminho]
+    async commit(mensagem, arquivos, remover = []) {
+      if (this.demo) {
+        const json = arquivos.find(a => a.caminho === ARQ);
+        if (json) localStorage.setItem(CHAVE + '-demo', deBase64(json.base64));
+        await new Promise(r => setTimeout(r, 500));
+        return;
+      }
+      const ref = await this.api(`/git/ref/heads/${encodeURIComponent(this.ramo)}`);
+      const ultimo = await this.api(`/git/commits/${ref.object.sha}`);
+      const arvore = [];
+      for (const a of arquivos) {
+        const blob = await this.api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: a.base64, encoding: 'base64' }) });
+        arvore.push({ path: a.caminho, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      // Só remove arquivos que realmente existem
+      if (remover.length) {
+        const atual = await this.api(`/git/trees/${ultimo.tree.sha}?recursive=1`);
+        const existentes = new Set(atual.tree.map(t => t.path));
+        remover.filter(c => existentes.has(c)).forEach(c => arvore.push({ path: c, mode: '100644', type: 'blob', sha: null }));
+      }
+      const nova = await this.api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: ultimo.tree.sha, tree: arvore }) });
+      const commit = await this.api('/git/commits', { method: 'POST', body: JSON.stringify({ message: mensagem, tree: nova.sha, parents: [ultimo.sha] }) });
+      await this.api(`/git/refs/heads/${encodeURIComponent(this.ramo)}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+    },
+  };
+
+  function paraBase64(texto) {
+    const bytes = new TextEncoder().encode(texto);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function deBase64(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  }
+
+  /* ===================== Estado ===================== */
+  let dados = { config: {}, marcas: [], categorias: [], produtos: [] };
+  const previas = {};     // caminho -> dataURL (fotos novas, até o site publicar)
+  let fila = Promise.resolve();
+
+  function salvar(mensagem, { fotos = [], remover = [] } = {}) {
+    const tarefa = fila.then(async () => {
+      status('Salvando…', 'salvando');
+      const json = JSON.stringify(dados, null, 2) + '\n';
+      const arquivos = [...fotos, { caminho: ARQ, base64: paraBase64(json) }];
+      await gh.commit(mensagem, arquivos, remover);
+      status('Salvo. Aparece no site em cerca de 1 minuto.', 'ok');
+    });
+    fila = tarefa.catch(() => {});
+    return tarefa.catch(e => {
+      console.error(e);
+      status('Não foi salvo', 'erro');
+      avisar(mensagemErro(e), true);
+      throw e;
+    });
+  }
+
+  function mensagemErro(e) {
+    if (e.status === 401) return 'A chave de acesso expirou ou está errada. Saia e entre de novo.';
+    if (e.status === 403) return 'Essa chave não tem permissão para alterar o site.';
+    if (e.status === 409 || e.status === 422) return 'Outra alteração foi feita ao mesmo tempo. Recarregue a página e tente de novo.';
+    if (!navigator.onLine) return 'Sem internet. Verifique a conexão e tente de novo.';
+    return 'Não foi possível salvar: ' + e.message;
+  }
+
+  function status(t, tipo) {
+    const s = $('#status');
+    s.textContent = t; s.dataset.tipo = tipo || '';
+  }
+
+  let tAviso;
+  function avisar(t, erro = false) {
+    const a = $('#aviso');
+    a.textContent = t; a.classList.toggle('erro', erro); a.hidden = false;
+    clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, erro ? 6000 : 2600);
+  }
+
+  const foto = c => previas[c] || img(c, BASE);
+
+  /* ===================== Entrada ===================== */
+  function repoPadrao() {
+    // Em usuario.github.io/repositorio/admin/ descobre sozinho
+    const host = location.hostname;
+    if (host.endsWith('.github.io')) {
+      const dono = host.replace('.github.io', '');
+      const partes = location.pathname.split('/').filter(Boolean);
+      const repo = partes.length > 1 ? partes[0] : host;
+      return { dono, repo };
+    }
+    return { dono: 'BrunoTravassos08', repo: 'georgia-catalogo' };
+  }
+
+  function lerSessao() {
+    try { return JSON.parse(localStorage.getItem(CHAVE) || sessionStorage.getItem(CHAVE) || 'null'); } catch (_) { return null; }
+  }
+  function guardarSessao(s, lembrar) {
+    try {
+      localStorage.removeItem(CHAVE); sessionStorage.removeItem(CHAVE);
+      if (s) (lembrar ? localStorage : sessionStorage).setItem(CHAVE, JSON.stringify(s));
+    } catch (_) {}
+  }
+
+  async function iniciar() {
+    const padrao = repoPadrao();
+    const s = lerSessao();
+    $('#repo-dono').value = s?.dono || padrao.dono;
+    $('#repo-nome').value = s?.repo || padrao.repo;
+
+    if (gh.demo) { await abrirPainel(); return; }
+    if (s?.token) {
+      Object.assign(gh, { token: s.token, dono: s.dono, repo: s.repo });
+      try { await gh.entrar(); await abrirPainel(); return; }
+      catch (e) { guardarSessao(null); mostrarErroEntrada(e); }
+    }
+    $('#tela-entrada').hidden = false;
+    $('#token').focus();
+  }
+
+  function mostrarErroEntrada(e) {
+    const el = $('#erro-entrada');
+    el.textContent = e.status === 401 ? 'Chave de acesso inválida ou expirada.'
+      : e.status === 404 ? 'Repositório não encontrado, ou a chave não tem acesso a ele.'
+      : e.status === 403 ? e.message
+      : 'Não foi possível entrar: ' + e.message;
+    el.hidden = false;
+  }
+
+  $('#form-entrada').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#btn-entrar');
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    $('#erro-entrada').hidden = true;
+    Object.assign(gh, { token: $('#token').value.trim(), dono: $('#repo-dono').value.trim(), repo: $('#repo-nome').value.trim() });
+    try {
+      await gh.entrar();
+      guardarSessao({ token: gh.token, dono: gh.dono, repo: gh.repo }, $('#lembrar').checked);
+      $('#tela-entrada').hidden = true;
+      await abrirPainel();
+    } catch (err) {
+      mostrarErroEntrada(err);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Entrar';
+    }
+  });
+
+  $('#sair').addEventListener('click', () => {
+    guardarSessao(null);
+    location.reload();
+  });
+
+  async function abrirPainel() {
+    $('#tela-painel').hidden = false;
+    status('Carregando…');
+    try {
+      dados = await gh.ler();
+    } catch (e) {
+      status('Erro ao carregar', 'erro');
+      avisar('Não foi possível carregar os produtos: ' + e.message, true);
+      return;
+    }
+    dados.config ||= {}; dados.marcas ||= []; dados.categorias ||= []; dados.produtos ||= [];
+    status(gh.demo ? 'Modo de teste: nada é publicado' : '');
+    renderLista(); renderListas(); preencherConfig();
+  }
+
+  /* ===================== Abas ===================== */
+  document.querySelector('.abas').addEventListener('click', e => {
+    const b = e.target.closest('[data-aba]'); if (!b) return;
+    document.querySelectorAll('.abas button').forEach(x => x.setAttribute('aria-selected', x === b));
+    document.querySelectorAll('.aba').forEach(s => { s.hidden = s.id !== 'aba-' + b.dataset.aba; });
+  });
+
+  /* ===================== Lista de produtos ===================== */
+  $('#busca').addEventListener('input', renderLista);
+  $('#filtro-status').addEventListener('change', renderLista);
+
+  function renderLista() {
+    const termo = semAcento($('#busca').value.trim());
+    const st = $('#filtro-status').value;
+    const todos = dados.produtos;
+    const lista = todos.filter(p =>
+      (!termo || semAcento(`${p.nome} ${p.marca} ${p.categoria}`).includes(termo)) &&
+      (!st || (st === 'ativo') === (p.ativo !== false)));
+    const ativos = todos.filter(p => p.ativo !== false).length;
+    $('#resumo').textContent = `${todos.length} produtos cadastrados, ${ativos} ativos no site.`;
+
+    $('#lista').innerHTML = lista.length ? lista.map(p => `
+      <li class="item ${p.ativo === false ? 'inativo' : ''}" data-id="${esc(p.id)}">
+        <button class="item-abrir" data-editar>
+          <span class="item-foto">${p.imagens?.[0] ? `<img src="${esc(foto(p.imagens[0]))}" alt="" loading="lazy">` : ''}</span>
+          <span class="item-texto">
+            <strong>${esc(p.nome)}</strong>
+            <span>${esc([p.marca, p.categoria].filter(Boolean).join(' · '))}</span>
+            <span class="item-preco">${preco(p.preco)}${(p.tamanhos || []).length ? ' · ' + p.tamanhos.map(t => esc(t.rotulo)).join(', ') : ''}</span>
+          </span>
+        </button>
+        <label class="interruptor" title="${p.ativo === false ? 'Inativo' : 'Ativo'}">
+          <input type="checkbox" data-ativo ${p.ativo !== false ? 'checked' : ''} aria-label="Produto ativo no site">
+          <span class="trilho-sw"></span>
+          <span class="sw-texto">${p.ativo === false ? 'Inativo' : 'Ativo'}</span>
+        </label>
+      </li>`).join('')
+      : `<li class="lista-vazia">${todos.length ? 'Nenhum produto com esse filtro.' : 'Nenhum produto ainda. Toque em “Novo produto” para começar.'}</li>`;
+  }
+
+  $('#lista').addEventListener('click', e => {
+    const li = e.target.closest('.item'); if (!li) return;
+    if (e.target.closest('[data-editar]')) abrirEditor(li.dataset.id);
+  });
+  $('#lista').addEventListener('change', async e => {
+    if (!e.target.matches('[data-ativo]')) return;
+    const li = e.target.closest('.item');
+    const p = dados.produtos.find(x => x.id === li.dataset.id);
+    const antes = p.ativo;
+    p.ativo = e.target.checked;
+    renderLista();
+    try {
+      await salvar(`${p.ativo ? 'Ativa' : 'Inativa'} produto: ${p.nome}`);
+      avisar(p.ativo ? 'Produto ativado' : 'Produto inativado');
+    } catch (_) { p.ativo = antes; renderLista(); }
+  });
+
+  /* ===================== Editor ===================== */
+  const form = $('#form-produto');
+  let editando = null;         // produto original (ou null se novo)
+  let fotosForm = [];          // caminhos
+  let novasFotos = {};         // caminho -> base64 (ainda não enviadas)
+  let focoAntes = null;
+
+  function numero(v) {
+    if (v == null) return null;
+    let t = String(v).trim().replace(/[R$\s]/g, '');
+    if (!t) return null;
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    const n = parseFloat(t);
+    return isNaN(n) ? NaN : Math.round(n * 100) / 100;
+  }
+  const paraCampo = v => typeof v === 'number' ? v.toFixed(2).replace('.', ',') : '';
+
+  function opcoes(sel, lista, valor) {
+    const itens = [...lista];
+    if (valor && !itens.includes(valor)) itens.push(valor);
+    sel.innerHTML = itens.map(i => `<option ${i === valor ? 'selected' : ''}>${esc(i)}</option>`).join('');
+  }
+
+  function abrirEditor(id) {
+    editando = id ? dados.produtos.find(p => p.id === id) : null;
+    const p = editando || { ativo: true, marca: dados.marcas[0], categoria: dados.categorias[0], tamanhos: [], imagens: [] };
+    focoAntes = document.activeElement;
+    $('#editor-titulo').textContent = editando ? 'Editar produto' : 'Novo produto';
+    $('#excluir').hidden = !editando;
+    form.reset();
+    form.nome.value = p.nome || '';
+    opcoes($('#sel-marca'), dados.marcas, p.marca);
+    opcoes($('#sel-categoria'), dados.categorias, p.categoria);
+    form.preco.value = paraCampo(p.preco);
+    form.precoAntigo.value = paraCampo(p.precoAntigo);
+    form.descricao.value = p.descricao || '';
+    form.selo.value = p.selo || '';
+    form.destaque.checked = !!p.destaque;
+    form.ativo.checked = p.ativo !== false;
+    $('#tamanhos').innerHTML = '';
+    (p.tamanhos || []).forEach(t => addTamanho(t.rotulo, paraCampo(t.preco)));
+    atualizarAtalhos();
+    fotosForm = [...(p.imagens || [])];
+    novasFotos = {};
+    renderFotos();
+    form.querySelectorAll('.invalido').forEach(x => x.classList.remove('invalido'));
+
+    $('#gaveta').hidden = false;
+    document.body.classList.add('travado');
+    requestAnimationFrame(() => $('#gaveta').classList.add('aberta'));
+    form.querySelector('.gaveta-corpo').scrollTop = 0;
+    setTimeout(() => form.nome.focus({ preventScroll: true }), 50);
+  }
+
+  function fecharEditor() {
+    $('#gaveta').classList.remove('aberta');
+    document.body.classList.remove('travado');
+    setTimeout(() => { $('#gaveta').hidden = true; }, 220);
+    focoAntes?.focus?.();
+  }
+  $('#gaveta').addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharEditor(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gaveta').hidden) fecharEditor(); });
+  $('#novo').addEventListener('click', () => abrirEditor(null));
+
+  /* Tamanhos */
+  function addTamanho(rotulo = '', valor = '') {
+    const div = document.createElement('div');
+    div.className = 'tam-linha';
+    div.innerHTML = `
+      <input class="tam-rotulo" placeholder="100 ml" value="${esc(rotulo)}" aria-label="Tamanho">
+      <input class="tam-preco" inputmode="decimal" placeholder="Mesmo valor" value="${esc(valor)}" aria-label="Valor deste tamanho (opcional)">
+      <button type="button" class="x" aria-label="Remover tamanho">✕</button>`;
+    $('#tamanhos').appendChild(div);
+    return div;
+  }
+  $('#add-tam').addEventListener('click', () => { addTamanho().querySelector('input').focus(); atualizarAtalhos(); });
+  $('#tamanhos').addEventListener('click', e => {
+    if (e.target.closest('.x')) { e.target.closest('.tam-linha').remove(); atualizarAtalhos(); }
+  });
+  $('#tamanhos').addEventListener('input', atualizarAtalhos);
+
+  // Sugestões rápidas de tamanho conforme a categoria
+  function atualizarAtalhos() {
+    const cat = semAcento(form.categoria.value);
+    const sugestoes = cat.includes('lingerie') || cat.includes('roupa')
+      ? ['P', 'M', 'G', 'GG']
+      : ['30 ml', '50 ml', '75 ml', '100 ml', '200 ml'];
+    const usados = new Set([...document.querySelectorAll('.tam-rotulo')].map(i => i.value.trim().toLowerCase()));
+    $('#atalhos-tam').innerHTML = sugestoes.filter(s => !usados.has(s.toLowerCase()))
+      .map(s => `<button type="button" class="chip">+ ${esc(s)}</button>`).join('');
+  }
+  $('#sel-categoria').addEventListener('change', atualizarAtalhos);
+  $('#atalhos-tam').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const vazio = [...document.querySelectorAll('.tam-rotulo')].find(i => !i.value.trim());
+    if (vazio) vazio.value = b.textContent.replace('+ ', ''); else addTamanho(b.textContent.replace('+ ', ''));
+    atualizarAtalhos();
+  });
+
+  /* Fotos */
+  function renderFotos() {
+    $('#fotos').innerHTML = fotosForm.map((c, i) => `
+      <div class="foto-item" draggable="true" data-i="${i}">
+        <img src="${esc(foto(c))}" alt="Foto ${i + 1}">
+        ${i === 0 ? '<span class="capa">Capa</span>' : ''}
+        <div class="foto-acoes">
+          ${i > 0 ? `<button type="button" data-mover="${i}" aria-label="Mover para a esquerda">‹</button>` : ''}
+          <button type="button" data-remover="${i}" aria-label="Remover foto">✕</button>
+        </div>
+      </div>`).join('');
+  }
+  $('#fotos').addEventListener('click', e => {
+    const r = e.target.closest('[data-remover]'), m = e.target.closest('[data-mover]');
+    if (r) { const c = fotosForm.splice(+r.dataset.remover, 1)[0]; delete novasFotos[c]; renderFotos(); }
+    if (m) { const i = +m.dataset.mover; [fotosForm[i - 1], fotosForm[i]] = [fotosForm[i], fotosForm[i - 1]]; renderFotos(); }
+  });
+  // Arrastar para reordenar
+  let arrastando = null;
+  $('#fotos').addEventListener('dragstart', e => { arrastando = +e.target.closest('.foto-item')?.dataset.i; });
+  $('#fotos').addEventListener('dragover', e => { if (arrastando != null) e.preventDefault(); });
+  $('#fotos').addEventListener('drop', e => {
+    e.preventDefault();
+    const alvo = e.target.closest('.foto-item');
+    if (alvo && arrastando != null) {
+      const [c] = fotosForm.splice(arrastando, 1);
+      fotosForm.splice(+alvo.dataset.i, 0, c);
+      renderFotos();
+    }
+    arrastando = null;
+  });
+
+  $('#input-fotos').addEventListener('change', e => { adicionarFotos(e.target.files); e.target.value = ''; });
+  const soltar = $('#soltar');
+  ['dragenter', 'dragover'].forEach(ev => soltar.addEventListener(ev, e => { e.preventDefault(); soltar.classList.add('sobre'); }));
+  ['dragleave', 'drop'].forEach(ev => soltar.addEventListener(ev, () => soltar.classList.remove('sobre')));
+  soltar.addEventListener('drop', e => { e.preventDefault(); adicionarFotos(e.dataTransfer.files); });
+
+  async function adicionarFotos(arquivos) {
+    const lista = [...arquivos].filter(f => f.type.startsWith('image/'));
+    if (!lista.length) return;
+    status('Preparando fotos…');
+    for (const f of lista) {
+      try {
+        const dataUrl = await reduzir(f, 1400, 0.85);
+        const caminho = `img/produtos/${slug(form.nome.value) || 'produto'}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+        previas[caminho] = dataUrl;
+        novasFotos[caminho] = dataUrl.split(',')[1];
+        fotosForm.push(caminho);
+      } catch (err) {
+        avisar('Não foi possível abrir a foto ' + f.name, true);
+      }
+    }
+    status('');
+    renderFotos();
+  }
+
+  // Reduz a foto para carregar rápido no celular dos clientes
+  async function reduzir(arquivo, max, qualidade) {
+    let fonte;
+    try { fonte = await createImageBitmap(arquivo, { imageOrientation: 'from-image' }); }
+    catch (_) {
+      fonte = await new Promise((ok, erro) => {
+        const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = URL.createObjectURL(arquivo);
+      });
+    }
+    const w = fonte.width, h = fonte.height;
+    const k = Math.min(1, max / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(fonte, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', qualidade);
+  }
+
+  /* Salvar produto */
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    form.querySelectorAll('.invalido').forEach(x => x.classList.remove('invalido'));
+    const erros = [];
+    const nome = form.nome.value.trim();
+    const valor = numero(form.preco.value);
+    const antigo = numero(form.precoAntigo.value);
+    if (!nome) erros.push([form.nome, 'Preencha o nome do produto.']);
+    if (valor == null || isNaN(valor) || valor < 0) erros.push([form.preco, 'Preencha o valor. Ex.: 129,90']);
+    if (antigo != null && isNaN(antigo)) erros.push([form.precoAntigo, 'Valor antigo inválido. Ex.: 159,90']);
+    const tamanhos = [];
+    document.querySelectorAll('.tam-linha').forEach(l => {
+      const rotulo = l.querySelector('.tam-rotulo').value.trim();
+      const pv = numero(l.querySelector('.tam-preco').value);
+      if (!rotulo) return;
+      if (pv != null && isNaN(pv)) erros.push([l.querySelector('.tam-preco'), `Valor do tamanho ${rotulo} inválido.`]);
+      tamanhos.push({ rotulo, preco: pv != null && !isNaN(pv) && pv !== valor ? pv : null });
+    });
+    if (erros.length) {
+      erros.forEach(([el]) => el.classList.add('invalido'));
+      erros[0][0].focus();
+      avisar(erros[0][1], true);
+      return;
+    }
+
+    const id = editando?.id || idUnico(slug(nome));
+    const produto = {
+      id, nome,
+      marca: form.marca.value, categoria: form.categoria.value,
+      preco: valor, precoAntigo: antigo && antigo > valor ? antigo : null,
+      selo: form.selo.value.trim(),
+      tamanhos,
+      descricao: form.descricao.value.trim(),
+      imagens: [...fotosForm],
+      ativo: form.ativo.checked,
+      destaque: form.destaque.checked,
+    };
+
+    const fotos = fotosForm.filter(c => novasFotos[c]).map(c => ({ caminho: c, base64: novasFotos[c] }));
+    const remover = (editando?.imagens || []).filter(c => c.startsWith('img/produtos/') && !fotosForm.includes(c));
+
+    const anterior = JSON.parse(JSON.stringify(dados.produtos));
+    if (editando) dados.produtos[dados.produtos.indexOf(editando)] = produto;
+    else dados.produtos.unshift(produto);
+
+    const btn = $('#salvar');
+    btn.disabled = true; btn.textContent = fotos.length ? 'Enviando fotos…' : 'Salvando…';
+    try {
+      await salvar(`${editando ? 'Edita' : 'Cria'} produto: ${nome}`, { fotos, remover });
+      fecharEditor();
+      renderLista();
+      avisar(editando ? 'Produto atualizado' : 'Produto criado');
+    } catch (_) {
+      dados.produtos = anterior;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Salvar produto';
+    }
+  });
+
+  function idUnico(base) {
+    let id = base, n = 2;
+    while (dados.produtos.some(p => p.id === id)) id = `${base}-${n++}`;
+    return id;
+  }
+
+  $('#excluir').addEventListener('click', async () => {
+    if (!editando) return;
+    if (!confirm(`Excluir “${editando.nome}”? Isso não pode ser desfeito.\n\nSe quiser só tirar do site por um tempo, use o botão Ativo.`)) return;
+    const anterior = [...dados.produtos];
+    const p = editando;
+    dados.produtos = dados.produtos.filter(x => x !== p);
+    try {
+      await salvar(`Exclui produto: ${p.nome}`, { remover: (p.imagens || []).filter(c => c.startsWith('img/produtos/')) });
+      fecharEditor(); renderLista(); avisar('Produto excluído');
+    } catch (_) { dados.produtos = anterior; }
+  });
+
+  /* ===================== Categorias e marcas ===================== */
+  function renderListas() {
+    for (const tipo of ['categorias', 'marcas']) {
+      const campo = tipo === 'categorias' ? 'categoria' : 'marca';
+      $('#lista-' + tipo).innerHTML = dados[tipo].map((nome, i) => {
+        const uso = dados.produtos.filter(p => p[campo] === nome).length;
+        return `<li>
+          <span>${esc(nome)} <small>${uso === 1 ? '1 produto' : uso + ' produtos'}</small></span>
+          <span class="item-acoes">
+            ${i > 0 ? `<button type="button" data-tipo="${tipo}" data-subir="${i}" aria-label="Subir">↑</button>` : ''}
+            <button type="button" data-tipo="${tipo}" data-renomear="${i}">Renomear</button>
+            <button type="button" data-tipo="${tipo}" data-apagar="${i}" ${uso ? 'disabled title="Em uso por produtos"' : ''}>Remover</button>
+          </span>
+        </li>`;
+      }).join('');
+    }
+  }
+
+  document.querySelectorAll('.add-item').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const tipo = f.dataset.lista, input = f.querySelector('input');
+    const nome = input.value.trim();
+    if (!nome) return;
+    if (dados[tipo].some(x => semAcento(x) === semAcento(nome))) { avisar('Esse nome já existe.', true); return; }
+    dados[tipo].push(nome);
+    renderListas();
+    try { await salvar(`Adiciona ${tipo === 'categorias' ? 'categoria' : 'marca'}: ${nome}`); input.value = ''; avisar('Adicionado'); }
+    catch (_) { dados[tipo].pop(); renderListas(); }
+  }));
+
+  document.querySelector('#aba-listas').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-tipo]'); if (!b) return;
+    const tipo = b.dataset.tipo, campo = tipo === 'categorias' ? 'categoria' : 'marca';
+    const copia = JSON.parse(JSON.stringify(dados));
+    if (b.dataset.apagar != null) {
+      const nome = dados[tipo][+b.dataset.apagar];
+      if (!confirm(`Remover “${nome}”?`)) return;
+      dados[tipo].splice(+b.dataset.apagar, 1);
+    } else if (b.dataset.subir != null) {
+      const i = +b.dataset.subir;
+      [dados[tipo][i - 1], dados[tipo][i]] = [dados[tipo][i], dados[tipo][i - 1]];
+    } else if (b.dataset.renomear != null) {
+      const antigo = dados[tipo][+b.dataset.renomear];
+      const novo = (prompt('Novo nome:', antigo) || '').trim();
+      if (!novo || novo === antigo) return;
+      dados[tipo][+b.dataset.renomear] = novo;
+      dados.produtos.forEach(p => { if (p[campo] === antigo) p[campo] = novo; });
+    }
+    renderListas(); renderLista();
+    try { await salvar(`Atualiza ${tipo}`); }
+    catch (_) { dados = copia; renderListas(); renderLista(); }
+  });
+
+  /* ===================== Contato ===================== */
+  function preencherConfig() {
+    const f = $('#form-config');
+    for (const k of ['nome', 'whatsapp', 'whatsappExibicao', 'cidade']) f[k].value = dados.config[k] || '';
+  }
+  $('#form-config').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    const antes = { ...dados.config };
+    f.whatsapp.value = f.whatsapp.value.replace(/\D/g, '');
+    if (!f.reportValidity()) return;
+    for (const k of ['nome', 'whatsapp', 'whatsappExibicao', 'cidade']) dados.config[k] = f[k].value.trim();
+    try { await salvar('Atualiza contato'); avisar('Contato salvo'); }
+    catch (_) { dados.config = antes; }
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if ($('#status').dataset.tipo === 'salvando') { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  iniciar();
+})();

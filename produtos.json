@@ -1,0 +1,111 @@
+{
+  "config": {
+    "nome": "Georgia",
+    "whatsapp": "558198051612",
+    "whatsappExibicao": "(81) 9805-1612",
+    "cidade": "Recife, PE",
+    "instagram": ""
+  },
+  "marcas": ["Natura", "O Boticário", "Avon"],
+  "categorias": ["Perfume feminino", "Perfume masculino", "Hidratante", "Lingerie"],
+  "produtos": [
+    {
+      "id": "kaiak-classico",
+      "nome": "Kaiak Clássico Masculino",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 139.9,
+      "precoAntigo": 169.9,
+      "selo": "Black Friday",
+      "tamanhos": [{ "rotulo": "100 ml", "preco": null }],
+      "descricao": "Fragrância aromática e refrescante, com notas aquáticas e cítricas. Ótimo para o dia a dia e para o calor.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/kaiak.svg"],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "essencial-oud",
+      "nome": "Essencial Oud Feminino",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 219.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [{ "rotulo": "50 ml", "preco": 179.9 }, { "rotulo": "100 ml", "preco": 219.9 }],
+      "descricao": "Deo parfum amadeirado e marcante, para quem gosta de perfume que fica na pele.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/essencial.svg"],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "malbec-tradicional",
+      "nome": "Malbec Tradicional",
+      "marca": "O Boticário",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "Mais vendido",
+      "tamanhos": [{ "rotulo": "100 ml", "preco": null }],
+      "descricao": "Desodorante colônia amadeirado, elegante e intenso.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/malbec.svg"],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "lily-edp",
+      "nome": "Lily Eau de Parfum",
+      "marca": "O Boticário",
+      "categoria": "Perfume feminino",
+      "preco": 259.9,
+      "precoAntigo": 289.9,
+      "selo": "",
+      "tamanhos": [{ "rotulo": "75 ml", "preco": null }],
+      "descricao": "Floral sofisticado e delicado, um clássico para presentear.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/lily.svg"],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "floratta-hidratante",
+      "nome": "Floratta Rose Loção Hidratante",
+      "marca": "O Boticário",
+      "categoria": "Hidratante",
+      "preco": 59.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [{ "rotulo": "200 ml", "preco": null }, { "rotulo": "400 ml", "preco": 89.9 }],
+      "descricao": "Hidratação com perfume floral suave, que dura o dia todo.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/floratta.svg"],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "conjunto-renda",
+      "nome": "Conjunto de Renda Vinho",
+      "marca": "Avon",
+      "categoria": "Lingerie",
+      "preco": 79.9,
+      "precoAntigo": null,
+      "selo": "Novidade",
+      "tamanhos": [{ "rotulo": "P", "preco": null }, { "rotulo": "M", "preco": null }, { "rotulo": "G", "preco": null }],
+      "descricao": "Sutiã com bojo e calcinha em renda, confortável e delicado.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/conjunto.svg"],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "body-preto",
+      "nome": "Body Rendado Preto",
+      "marca": "Avon",
+      "categoria": "Lingerie",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [{ "rotulo": "P", "preco": null }, { "rotulo": "M", "preco": null }, { "rotulo": "G", "preco": null }, { "rotulo": "GG", "preco": null }],
+      "descricao": "Body em renda com alças finas.\n\nExemplo de cadastro: edite ou apague este produto na área de admin.",
+      "imagens": ["img/exemplos/body.svg"],
+      "ativo": true,
+      "destaque": false
+    }
+  ]
+}

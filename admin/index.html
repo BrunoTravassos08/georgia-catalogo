@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Admin · Georgia</title>
+  <link rel="icon" href="../assets/icone.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/admin.css">
+</head>
+<body>
+
+  <!-- Entrada -->
+  <section class="entrada" id="tela-entrada" hidden>
+    <form class="entrada-caixa" id="form-entrada">
+      <a class="voltar" href="../">Voltar ao site</a>
+      <h1 class="marca">Georgia</h1>
+      <p class="entrada-sub">Área para cadastrar e editar os produtos do catálogo.</p>
+      <label class="campo">
+        <span>Chave de acesso</span>
+        <input id="token" type="password" autocomplete="current-password" required placeholder="github_pat_...">
+      </label>
+      <label class="check"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+      <details class="avancado">
+        <summary>Repositório do site</summary>
+        <div class="linha-2">
+          <label class="campo"><span>Usuário do GitHub</span><input id="repo-dono" required></label>
+          <label class="campo"><span>Repositório</span><input id="repo-nome" required></label>
+        </div>
+      </details>
+      <p class="erro-msg" id="erro-entrada" role="alert" hidden></p>
+      <button class="btn btn-primario" type="submit" id="btn-entrar">Entrar</button>
+      <p class="ajuda">A chave é criada pelo Bruno no GitHub. Veja o passo a passo no arquivo LEIA-ME do repositório.</p>
+    </form>
+  </section>
+
+  <!-- Painel -->
+  <div class="painel" id="tela-painel" hidden>
+    <header class="topo">
+      <div class="topo-esq">
+        <span class="marca">Georgia</span>
+        <span class="tag-admin">Admin</span>
+      </div>
+      <div class="topo-dir">
+        <span class="status" id="status" aria-live="polite"></span>
+        <a class="btn btn-leve" href="../" target="_blank" rel="noopener">Ver site</a>
+        <button class="btn btn-leve" id="sair">Sair</button>
+      </div>
+    </header>
+
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="produtos" aria-selected="true">Produtos</button>
+      <button role="tab" data-aba="listas" aria-selected="false">Categorias e marcas</button>
+      <button role="tab" data-aba="config" aria-selected="false">Contato</button>
+    </nav>
+
+    <main>
+      <!-- Produtos -->
+      <section class="aba" id="aba-produtos">
+        <div class="barra">
+          <label class="busca"><input id="busca" type="search" placeholder="Buscar produto" aria-label="Buscar produto"></label>
+          <select id="filtro-status" aria-label="Mostrar">
+            <option value="">Todos</option>
+            <option value="ativo">Só ativos</option>
+            <option value="inativo">Só inativos</option>
+          </select>
+          <button class="btn btn-primario" id="novo">+ Novo produto</button>
+        </div>
+        <p class="resumo" id="resumo"></p>
+        <ul class="lista" id="lista"></ul>
+      </section>
+
+      <!-- Categorias e marcas -->
+      <section class="aba" id="aba-listas" hidden>
+        <div class="colunas">
+          <div class="cartao">
+            <h2>Categorias</h2>
+            <ul class="itens" id="lista-categorias"></ul>
+            <form class="add-item" data-lista="categorias">
+              <input placeholder="Nova categoria" aria-label="Nova categoria" required>
+              <button class="btn btn-primario">Adicionar</button>
+            </form>
+          </div>
+          <div class="cartao">
+            <h2>Marcas</h2>
+            <ul class="itens" id="lista-marcas"></ul>
+            <form class="add-item" data-lista="marcas">
+              <input placeholder="Nova marca" aria-label="Nova marca" required>
+              <button class="btn btn-primario">Adicionar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contato -->
+      <section class="aba" id="aba-config" hidden>
+        <form class="cartao form-config" id="form-config">
+          <h2>Contato e informações</h2>
+          <label class="campo"><span>Nome que aparece no site</span><input name="nome" required></label>
+          <label class="campo"><span>WhatsApp (com 55 e DDD, só números)</span><input name="whatsapp" inputmode="numeric" required pattern="[0-9]{12,13}" placeholder="558198051612"></label>
+          <label class="campo"><span>WhatsApp como aparece no site</span><input name="whatsappExibicao" placeholder="(81) 9805-1612"></label>
+          <label class="campo"><span>Cidade</span><input name="cidade" placeholder="Recife, PE"></label>
+          <button class="btn btn-primario">Salvar contato</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Editor de produto -->
+  <div class="gaveta" id="gaveta" hidden>
+    <div class="gaveta-fundo" data-fechar></div>
+    <form class="gaveta-caixa" id="form-produto" novalidate>
+      <header class="gaveta-topo">
+        <h2 id="editor-titulo">Novo produto</h2>
+        <button type="button" class="x" data-fechar aria-label="Fechar">✕</button>
+      </header>
+
+      <div class="gaveta-corpo">
+        <label class="interruptor grande">
+          <input type="checkbox" name="ativo" checked>
+          <span class="trilho-sw"></span>
+          <span><strong>Ativo</strong> <small>(aparece no site)</small></span>
+        </label>
+
+        <label class="campo"><span>Nome do produto *</span><input name="nome" required maxlength="90" placeholder="Ex.: Kaiak Aventura Masculino"></label>
+
+        <div class="linha-2">
+          <label class="campo"><span>Marca</span><select name="marca" id="sel-marca"></select></label>
+          <label class="campo"><span>Categoria</span><select name="categoria" id="sel-categoria"></select></label>
+        </div>
+
+        <div class="linha-2">
+          <label class="campo"><span>Valor (R$) *</span><input name="preco" inputmode="decimal" required placeholder="129,90"></label>
+          <label class="campo"><span>Valor antigo (R$) <small>opcional, aparece riscado</small></span><input name="precoAntigo" inputmode="decimal" placeholder="159,90"></label>
+        </div>
+
+        <fieldset class="tamanhos">
+          <legend>Tamanho ou ML</legend>
+          <p class="dica">Ex.: 100 ml, 75 ml, P, M, G. Se um tamanho tiver valor diferente, preencha o valor dele.</p>
+          <div id="tamanhos"></div>
+          <div class="atalhos" id="atalhos-tam"></div>
+          <button type="button" class="btn btn-leve" id="add-tam">+ Adicionar tamanho</button>
+        </fieldset>
+
+        <label class="campo"><span>Descrição</span><textarea name="descricao" rows="6" placeholder="Notas, como usar, para quem é indicado..."></textarea></label>
+
+        <fieldset class="fotos">
+          <legend>Fotos</legend>
+          <p class="dica">A primeira foto é a capa. Arraste para trocar a ordem.</p>
+          <div class="fotos-grade" id="fotos"></div>
+          <label class="soltar" id="soltar">
+            <input type="file" accept="image/*" multiple id="input-fotos">
+            <span><strong>Escolher fotos</strong> ou arraste aqui</span>
+          </label>
+        </fieldset>
+
+        <div class="linha-2">
+          <label class="campo"><span>Selo <small>opcional</small></span><input name="selo" list="selos" maxlength="24" placeholder="Ex.: Promoção"></label>
+          <label class="check check-destaque"><input type="checkbox" name="destaque"> Mostrar em destaque no topo do site</label>
+        </div>
+        <datalist id="selos">
+          <option value="Promoção"><option value="Novidade"><option value="Mais vendido"><option value="Black Friday"><option value="Últimas unidades"><option value="Presente">
+        </datalist>
+      </div>
+
+      <footer class="gaveta-rodape">
+        <button type="button" class="btn btn-perigo" id="excluir">Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-leve" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="salvar">Salvar produto</button>
+      </footer>
+    </form>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+
+  <script src="../assets/comum.js"></script>
+  <script src="../assets/admin.js"></script>
+</body>
+</html>
