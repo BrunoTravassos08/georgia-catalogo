@@ -127,8 +127,14 @@
       maior: (a, b) => pb(b) - pb(a),
       nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
     }[filtro.ordem];
-    return lista.slice().sort(ord);
+    // Esgotados vão para o fim, mantendo a ordem escolhida
+    return lista.slice().sort(ord).sort((a, b) => esgotado(a) - esgotado(b));
   }
+
+  /* Estoque: só controla quando a Georgia preencheu o número */
+  const temEstoque = p => typeof p.estoque === 'number';
+  const esgotado = p => temEstoque(p) && p.estoque <= 0;
+  const unidades = n => n === 1 ? '1 unidade disponível' : `${n} unidades disponíveis`;
 
   function textoPreco(p) {
     const precos = [p.preco, ...(p.tamanhos || []).map(t => t.preco)].filter(v => typeof v === 'number');
@@ -163,16 +169,17 @@
       const tam = (p.tamanhos || []).map(t => t.rotulo).filter(Boolean);
       return `
       <li>
-        <button class="card" data-id="${esc(p.id)}">
+        <button class="card ${esgotado(p) ? 'esgotado' : ''}" data-id="${esc(p.id)}">
           <span class="card-foto">
             ${capa ? `<img src="${esc(img(capa))}" alt="" loading="lazy">` : '<span class="sem-foto">Sem foto</span>'}
-            ${p.selo ? `<span class="selo">${esc(p.selo)}</span>` : ''}
+            ${esgotado(p) ? '<span class="selo selo-esgotado">Esgotado</span>' : p.selo ? `<span class="selo">${esc(p.selo)}</span>` : ''}
           </span>
           <span class="card-info">
             <span class="card-marca">${logo(p.marca) ? `<img src="${esc(img(logo(p.marca)))}" alt="">` : ''}${esc(p.marca)}</span>
             <span class="card-nome">${esc(p.nome)}</span>
             ${tam.length ? `<span class="card-tam">${tam.map(esc).join(' / ')}</span>` : ''}
             <span class="card-preco">${textoPreco(p)}</span>
+            ${temEstoque(p) && !esgotado(p) ? `<span class="card-estoque ${p.estoque <= 3 ? 'pouco' : ''}">${p.estoque === 1 ? 'Última unidade' : p.estoque + ' disponíveis'}</span>` : ''}
           </span>
         </button>
       </li>`;
@@ -239,7 +246,17 @@
     modal.classList.toggle('uma-foto', fotos.length < 2);
 
     const selo = $('#m-selo');
-    selo.hidden = !p.selo; selo.textContent = p.selo || '';
+    const seloTexto = esgotado(p) ? 'Esgotado' : p.selo;
+    selo.hidden = !seloTexto; selo.textContent = seloTexto || '';
+    selo.classList.toggle('selo-esgotado', esgotado(p));
+    const est = $('#m-estoque');
+    est.hidden = !temEstoque(p);
+    est.textContent = esgotado(p) ? 'Esgotado no momento. Me chame que eu aviso quando chegar.' : temEstoque(p) ? unidades(p.estoque) : '';
+    est.classList.toggle('pouco', temEstoque(p) && p.estoque <= 3);
+    est.classList.toggle('zerado', esgotado(p));
+    $('.d-qtd').hidden = esgotado(p);
+    $('.zap-longo').textContent = esgotado(p) ? 'Avisar quando chegar' : 'Pedir pelo WhatsApp';
+    $('.zap-curto').textContent = esgotado(p) ? 'Avisar' : 'Pedir';
     $('#m-marca').textContent = [p.marca, p.categoria].filter(Boolean).join(' · ');
     $('#m-nome').textContent = p.nome;
 
@@ -287,10 +304,16 @@
     $('#m-bp-preco').textContent = temPreco ? preco(valor * qtd) : 'Consulte';
     $('#m-bp-info').textContent = [qtd > 1 ? `${qtd} unidades` : '1 unidade', t?.rotulo].filter(Boolean).join(' · ');
     $('#m-menos').disabled = qtd <= 1;
+    $('#m-mais').disabled = qtd >= maxQtd();
     $('#m-total').hidden = !(qtd > 1 && temPreco);
     $('#m-total').textContent = temPreco ? `Total: ${preco(valor * qtd)} (${qtd} × ${preco(valor)})` : '';
 
     const nome = dados.config?.nome || 'Georgia';
+    if (esgotado(p)) {
+      $('#m-bp-info').textContent = 'Esgotado';
+      $('#m-zap').href = linkZap(dados.config?.whatsapp, `Olá, ${nome}! Vi que o *${p.nome}*${t?.rotulo ? ` (${t.rotulo})` : ''} está esgotado. Pode me avisar quando chegar?\n\n${location.origin + location.pathname}#p=${p.id}`);
+      return;
+    }
     const linhas = [
       `Olá, ${nome}! Tenho interesse neste produto:`,
       ``,
@@ -304,8 +327,9 @@
     $('#m-zap').href = linkZap(dados.config?.whatsapp, linhas.filter((l, i) => l !== '' || linhas[i - 1] !== '').join('\n'));
   }
 
+  const maxQtd = () => atual && temEstoque(atual) ? Math.max(1, Math.min(99, atual.estoque)) : 99;
   function mudarQtd(n) {
-    qtd = Math.min(99, Math.max(1, Math.round(+n) || 1));
+    qtd = Math.min(maxQtd(), Math.max(1, Math.round(+n) || 1));
     $('#m-qtd').value = qtd;
     atualizarTamanho();
   }

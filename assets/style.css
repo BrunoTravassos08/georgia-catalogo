@@ -331,6 +331,17 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   .revista-capa:hover { transform: none; }
 }
 
+/* ---------- Estoque ---------- */
+.selo-esgotado { background: #6E5464; }
+.card.esgotado .card-foto img { filter: grayscale(.55) opacity(.75); }
+.card.esgotado .card-preco { opacity: .6; }
+.card-estoque { margin-top: 2px; font-size: .8rem; color: var(--tinta-suave); }
+.card-estoque.pouco { color: var(--amora); font-weight: 600; }
+.d-estoque { margin: 6px 0 0; font-size: .92rem; font-weight: 600; color: #1F8F5A; display: flex; align-items: center; gap: 8px; }
+.d-estoque::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.d-estoque.pouco { color: var(--amora); }
+.d-estoque.zerado { color: var(--tinta-suave); font-weight: 500; }
+
 /* ---------- Como comprar ---------- */
 .como {
   margin: 0 clamp(16px, 4vw, 48px) 64px; padding: clamp(28px, 5vw, 56px);

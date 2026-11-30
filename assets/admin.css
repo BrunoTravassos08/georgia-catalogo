@@ -213,3 +213,25 @@ legend + * { clear: both; }
 .rev-acoes button.confirmar { background: var(--perigo); color: #fff; }
 .revistas-admin .lista-vazia { display: block; padding: 24px 12px; }
 @media (max-width: 700px) { .colunas-revistas { grid-template-columns: 1fr; } }
+
+/* Estoque */
+.estoque-ctrl { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--linha); border-radius: 999px; background: #fff; overflow: hidden; }
+.estoque-ctrl button { width: 34px; height: 36px; border: 0; background: none; font-size: 1.15rem; font-weight: 600; color: var(--tinta); }
+.estoque-ctrl button:hover:not(:disabled) { background: var(--po); }
+.estoque-ctrl button:disabled { color: #cdbac2; cursor: default; }
+.estoque-ctrl input:not([type=checkbox]) { width: 44px; min-width: 0; min-height: 0; height: 36px; padding: 0; border: 0; border-radius: 0; flex: none; text-align: center; font-weight: 600; font-size: 1rem; color: var(--tinta); background: none; outline: none; box-shadow: none; }
+.estoque-ctrl input:not([type=checkbox]):focus { background: var(--po); }
+.estoque-ctrl.zerado { border-color: var(--perigo); }
+.estoque-ctrl.zerado input:not([type=checkbox]) { color: var(--perigo); }
+.estoque-ctrl.grande { justify-self: start; width: max-content; }
+.estoque-ctrl.grande button { width: 46px; height: 46px; }
+.estoque-ctrl.grande input:not([type=checkbox]) { width: 70px; height: 46px; font-size: 1.1rem; }
+.campo-estoque { display: grid; gap: 6px; }
+.campo-estoque > span { font-weight: 600; font-size: .92rem; }
+.campo-estoque small { font-weight: 400; color: var(--tinta-suave); }
+@media (max-width: 700px) {
+  .item { flex-wrap: wrap; row-gap: 8px; }
+  .item-abrir { flex-basis: 100%; }
+  .item .estoque-ctrl { margin-left: 70px; }
+  .item .interruptor { margin-left: auto; }
+}

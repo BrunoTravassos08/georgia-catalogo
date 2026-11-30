@@ -250,7 +250,8 @@
       (!termo || semAcento(`${p.nome} ${p.marca} ${p.categoria}`).includes(termo)) &&
       (!st || (st === 'ativo') === (p.ativo !== false)));
     const ativos = todos.filter(p => p.ativo !== false).length;
-    $('#resumo').textContent = `${todos.length} produtos cadastrados, ${ativos} ativos no site.`;
+    const zerados = todos.filter(p => p.estoque === 0).length;
+    $('#resumo').textContent = `${todos.length} produtos cadastrados, ${ativos} ativos no site${zerados ? `, ${zerados} esgotado${zerados > 1 ? 's' : ''}` : ''}.`;
 
     $('#lista').innerHTML = lista.length ? lista.map(p => `
       <li class="item ${p.ativo === false ? 'inativo' : ''}" data-id="${esc(p.id)}">
@@ -262,6 +263,11 @@
             <span class="item-preco">${preco(p.preco)}${(p.tamanhos || []).length ? ' · ' + p.tamanhos.map(t => esc(t.rotulo)).join(', ') : ''}</span>
           </span>
         </button>
+        <div class="estoque-ctrl ${p.estoque === 0 ? 'zerado' : ''}" role="group" aria-label="Estoque de ${esc(p.nome)}" title="Unidades em estoque">
+          <button type="button" data-passo="-1" aria-label="Diminuir estoque" ${p.estoque == null || p.estoque <= 0 ? 'disabled' : ''}>−</button>
+          <input data-estoque inputmode="numeric" pattern="[0-9]*" placeholder="–" value="${p.estoque ?? ''}" aria-label="Unidades em estoque">
+          <button type="button" data-passo="1" aria-label="Aumentar estoque">+</button>
+        </div>
         <label class="interruptor" title="${p.ativo === false ? 'Inativo' : 'Ativo'}">
           <input type="checkbox" data-ativo ${p.ativo !== false ? 'checked' : ''} aria-label="Produto ativo no site">
           <span class="trilho-sw"></span>
@@ -274,7 +280,42 @@
   $('#lista').addEventListener('click', e => {
     const li = e.target.closest('.item'); if (!li) return;
     if (e.target.closest('[data-editar]')) abrirEditor(li.dataset.id);
+    const b = e.target.closest('[data-passo]');
+    if (b) {
+      const p = dados.produtos.find(x => x.id === li.dataset.id);
+      mudarEstoque(p, li, (p.estoque ?? 0) + +b.dataset.passo);
+    }
   });
+
+  /* Estoque na lista: muda na hora e salva um pouco depois do último toque */
+  const esperaEstoque = {};
+  const valorEstoque = v => { const t = String(v ?? '').replace(/\D/g, ''); return t === '' ? null : Math.min(9999, parseInt(t, 10)); };
+  function mudarEstoque(p, li, novo) {
+    novo = novo == null ? null : Math.max(0, Math.min(9999, novo));
+    if (!esperaEstoque[p.id]) esperaEstoque[p.id] = { antes: p.estoque ?? null };
+    if (novo == null) delete p.estoque; else p.estoque = novo;
+    const caixa = li.querySelector('.estoque-ctrl');
+    caixa.querySelector('input').value = novo ?? '';
+    caixa.querySelector('[data-passo="-1"]').disabled = novo == null || novo <= 0;
+    caixa.classList.toggle('zerado', novo === 0);
+    status('Alteração de estoque ainda não salva…');
+    clearTimeout(esperaEstoque[p.id].t);
+    esperaEstoque[p.id].t = setTimeout(async () => {
+      const { antes } = esperaEstoque[p.id];
+      delete esperaEstoque[p.id];
+      if ((p.estoque ?? null) === antes) { status(''); return; }
+      try {
+        await salvar(`Estoque: ${p.nome} (${p.estoque ?? 'sem controle'})`);
+        renderLista();
+      } catch (_) { if (antes == null) delete p.estoque; else p.estoque = antes; renderLista(); }
+    }, 1200);
+  }
+  $('#lista').addEventListener('input', e => {
+    if (!e.target.matches('[data-estoque]')) return;
+    const li = e.target.closest('.item');
+    mudarEstoque(dados.produtos.find(x => x.id === li.dataset.id), li, valorEstoque(e.target.value));
+  });
+  $('#lista').addEventListener('focusin', e => { if (e.target.matches('[data-estoque]')) e.target.select(); });
   $('#lista').addEventListener('change', async e => {
     if (!e.target.matches('[data-ativo]')) return;
     const li = e.target.closest('.item');
@@ -290,6 +331,11 @@
 
   /* ===================== Editor ===================== */
   const form = $('#form-produto');
+  form.querySelector('.campo-estoque').addEventListener('click', e => {
+    const b = e.target.closest('[data-passo]'); if (!b) return;
+    const atual = valorEstoque(form.estoque.value) ?? 0;
+    form.estoque.value = Math.max(0, Math.min(9999, atual + +b.dataset.passo));
+  });
   let editando = null;         // produto original (ou null se novo)
   let fotosForm = [];          // caminhos
   let novasFotos = {};         // caminho -> base64 (ainda não enviadas)
@@ -327,6 +373,7 @@
     form.selo.value = p.selo || '';
     form.destaque.checked = !!p.destaque;
     form.ativo.checked = p.ativo !== false;
+    form.estoque.value = p.estoque ?? '';
     $('#tamanhos').innerHTML = '';
     (p.tamanhos || []).forEach(t => addTamanho(t.rotulo, paraCampo(t.preco)));
     atualizarAtalhos();
@@ -501,6 +548,8 @@
       ativo: form.ativo.checked,
       destaque: form.destaque.checked,
     };
+    const estoque = valorEstoque(form.estoque.value);
+    if (estoque != null) produto.estoque = estoque;
 
     const fotos = fotosForm.filter(c => novasFotos[c]).map(c => ({ caminho: c, base64: novasFotos[c] }));
     const remover = (editando?.imagens || []).filter(c => c.startsWith('img/produtos/') && !fotosForm.includes(c));

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/admin.css?v=20261130d">
+  <link rel="stylesheet" href="../assets/admin.css?v=20261130e">
 </head>
 <body>
 
@@ -180,6 +180,15 @@
           <label class="campo"><span>Valor antigo (R$) <small>opcional, aparece riscado</small></span><input name="precoAntigo" inputmode="decimal" placeholder="159,90"></label>
         </div>
 
+        <div class="campo campo-estoque">
+          <span id="rot-estoque">Estoque <small>quantas unidades ela tem. Deixe vazio para não controlar.</small></span>
+          <div class="estoque-ctrl grande" role="group" aria-labelledby="rot-estoque">
+            <button type="button" data-passo="-1" aria-label="Diminuir estoque">−</button>
+            <input name="estoque" inputmode="numeric" pattern="[0-9]*" placeholder="–" aria-label="Unidades em estoque">
+            <button type="button" data-passo="1" aria-label="Aumentar estoque">+</button>
+          </div>
+        </div>
+
         <fieldset class="tamanhos">
           <legend>Tamanho ou ML</legend>
           <p class="dica">Ex.: 100 ml, 75 ml, P, M, G. Se um tamanho tiver valor diferente, preencha o valor dele.</p>
@@ -220,7 +229,7 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="../assets/comum.js?v=20261130d"></script>
-  <script src="../assets/admin.js?v=20261130d"></script>
+  <script src="../assets/comum.js?v=20261130e"></script>
+  <script src="../assets/admin.js?v=20261130e"></script>
 </body>
 </html>
