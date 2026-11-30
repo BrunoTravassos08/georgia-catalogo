@@ -50,6 +50,9 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .btn-admin svg { width: 14px; height: 14px; }
 .btn-admin:hover { color: var(--amora); border-color: var(--amora); background: var(--branco); }
 .marca { font: italic 600 1.6rem/1 var(--display); text-decoration: none; letter-spacing: -.01em; margin: 0; }
+.marca-logo { display: block; line-height: 0; }
+.marca-logo img { display: block; height: 56px; width: auto; }
+.rodape .marca-logo img { height: 72px; }
 .topo-acoes { display: flex; align-items: center; gap: 18px; }
 .link-topo { text-decoration: none; font-weight: 500; }
 .link-topo:hover { color: var(--amora); }
@@ -621,6 +624,7 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   .zap-flutuante, .btn-zap-mini { display: none; }
   .topo { padding-block: 10px; }
   .topo .marca { font-size: 1.45rem; }
+  .topo .marca-logo img { height: 46px; }
 
   /* Barra inferior */
   .tabbar {

@@ -21,6 +21,9 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--amora); outline-offset: 2px; }
 .marca { font: italic 500 1.6rem/1 var(--display); margin: 0; }
 small { color: var(--tinta-suave); font-weight: 400; }
+.marca-logo { line-height: 0; }
+.marca-logo img { display: block; height: 58px; width: auto; }
+.entrada-caixa .marca-logo img { height: 130px; margin: 4px auto 0; }
 
 /* Botões */
 .btn {
