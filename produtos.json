@@ -10,7 +10,12 @@
       "titulo": "Presente de Natal com perfume",
       "texto": "Me chame no WhatsApp que eu ajudo a escolher a fragrância certa e embalo para presente.",
       "botao": "Pedir ajuda para escolher"
-    }
+    },
+    "vitrine": [
+      "kaiak-oceano",
+      "essencial-oud-vanilla-feminino",
+      "biografia-encontros"
+    ]
   },
   "marcas": [
     "Natura",
@@ -20,9 +25,1045 @@
   "categorias": [
     "Perfume feminino",
     "Perfume masculino",
+    "Hidratantes",
+    "Refis de hidratante",
+    "Sabonetes líquidos",
+    "Body splash",
+    "Protetor solar",
     "Lingerie"
   ],
-  "produtos": [],
+  "produtos": [
+    {
+      "id": "essencial-safran",
+      "nome": "Essencial Safran",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Safran feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-safran.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-oud-vanilla-feminino",
+      "nome": "Essencial Oud Vanilla Feminino",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Oud Vanilla feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-oud-vanilla-feminino.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "essencial-oud-pimenta-feminino",
+      "nome": "Essencial Oud Pimenta Feminino",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Oud Pimenta feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-oud-pimenta-feminino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-supreme",
+      "nome": "Essencial Supreme",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Supreme feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-supreme.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "biografia-feminino",
+      "nome": "Biografia Feminino",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 159.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Biografia feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/biografia-feminino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "biografia-encontros",
+      "nome": "Biografia Encontros",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 159.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Biografia Encontros feminino, 100 ml.",
+      "imagens": [
+        "img/produtos/biografia-encontros.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "ilia-completa",
+      "nome": "Ilía Completa",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 155.0,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "50 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Ilía Completa feminino, 50 ml.",
+      "imagens": [
+        "img/produtos/ilia-completa.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "ilia-jardim-secreto",
+      "nome": "Ilía Jardim Secreto",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 155.0,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "50 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Ilía Jardim Secreto feminino, 50 ml.",
+      "imagens": [
+        "img/produtos/ilia-jardim-secreto.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "humor-primeiro",
+      "nome": "Humor Primeiro",
+      "marca": "Natura",
+      "categoria": "Perfume feminino",
+      "preco": 145.0,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "75 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Humor Primeiro feminino, 75 ml.",
+      "imagens": [
+        "img/produtos/humor-primeiro.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "kaiak-classico",
+      "nome": "Kaiak Clássico",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Kaiak Clássico masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/kaiak-classico.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "kaiak-o2",
+      "nome": "Kaiak O2",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Kaiak O2 masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/kaiak-o2.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "kaiak-oceano",
+      "nome": "Kaiak Oceano",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Kaiak Oceano masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/kaiak-oceano.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "kaiak-aventura-intensa",
+      "nome": "Kaiak Aventura Intensa",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Kaiak Aventura Intensa masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/kaiak-aventura-intensa.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-masculino",
+      "nome": "Essencial Masculino",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-masculino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-palo-santo",
+      "nome": "Essencial Palo Santo",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Palo Santo masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-palo-santo.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-oud-pimenta-masculino",
+      "nome": "Essencial Oud Pimenta Masculino",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Oud Pimenta masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-oud-pimenta-masculino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-oud-vanilla-masculino",
+      "nome": "Essencial Oud Vanilla Masculino",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Oud Vanilla masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-oud-vanilla-masculino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "essencial-elixir",
+      "nome": "Essencial Elixir",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 189.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Essencial Elixir masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/essencial-elixir.jpg"
+      ],
+      "ativo": true,
+      "destaque": true
+    },
+    {
+      "id": "biografia-masculino",
+      "nome": "Biografia Masculino",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 159.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Biografia masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/biografia-masculino.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "natura-homem",
+      "nome": "Natura Homem",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Homem masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/natura-homem.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "natura-homem-aromaticos",
+      "nome": "Natura Homem Aromáticos",
+      "marca": "Natura",
+      "categoria": "Perfume masculino",
+      "preco": 149.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "100 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Perfume Natura Homem Aromáticos masculino, 100 ml.",
+      "imagens": [
+        "img/produtos/natura-homem-aromaticos.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-acerola-e-hibisco",
+      "nome": "Tododia Acerola e Hibisco",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Acerola e Hibisco. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-acerola-e-hibisco.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-noites-de-verao-amora-e-flor-de-pessego",
+      "nome": "Tododia Noites de Verão Amora e Flor de Pêssego",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia Noites de Verão, com nutrição prebiótica. Fragrância Amora e Flor de Pêssego. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-noites-de-verao-amora-e-flor-de-pessego.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-tamara-e-canela",
+      "nome": "Tododia Tâmara e Canela",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Tâmara e Canela. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-tamara-e-canela.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-edicao-especial-maca-caramelada-e-baunilha",
+      "nome": "Tododia Edição Especial Maçã Caramelada e Baunilha",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia Edição Especial, com nutrição prebiótica. Fragrância Maçã Caramelada e Baunilha. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-edicao-especial-maca-caramelada-e-baunilha.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-manga-rosa-e-agua-de-coco",
+      "nome": "Tododia Manga Rosa e Água de Coco",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Manga Rosa e Água de Coco. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-manga-rosa-e-agua-de-coco.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-cereja-e-avela",
+      "nome": "Tododia Cereja e Avelã",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Cereja e Avelã. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-cereja-e-avela.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-edicao-especial-pistache-em-creme",
+      "nome": "Tododia Edição Especial Pistache em Creme",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia Edição Especial, com nutrição prebiótica. Fragrância Pistache em Creme. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-edicao-especial-pistache-em-creme.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-edicao-especial-caramelo-salgado",
+      "nome": "Tododia Edição Especial Caramelo Salgado",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia Edição Especial, com nutrição prebiótica. Fragrância Caramelo Salgado. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-edicao-especial-caramelo-salgado.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-cereja-negra-e-praline",
+      "nome": "Tododia Cereja Negra e Praliné",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Cereja Negra e Praliné. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-cereja-negra-e-praline.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-edicao-especial-nectar-de-mel",
+      "nome": "Tododia Edição Especial Néctar de Mel",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia Edição Especial, com nutrição prebiótica. Fragrância Néctar de Mel. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-edicao-especial-nectar-de-mel.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-ameixa-e-flor-de-baunilha",
+      "nome": "Tododia Ameixa e Flor de Baunilha",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme para o corpo Natura Tododia, com nutrição prebiótica. Fragrância Ameixa e Flor de Baunilha. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-ameixa-e-flor-de-baunilha.jpg",
+        "img/produtos/tododia-ameixa-e-flor-de-baunilha-2.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "tododia-todanoite-camomila-e-lavanda",
+      "nome": "Tododia Todanoite Camomila e Lavanda",
+      "marca": "Natura",
+      "categoria": "Hidratantes",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Creme noturno para o corpo Natura Tododia Todanoite, com nutrição prebiótica e B5. Recupera a pele enquanto você dorme. Fragrância Chá de Camomila e Lavanda. Frasco de 400 ml.",
+      "imagens": [
+        "img/produtos/tododia-todanoite-camomila-e-lavanda.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-macadamia",
+      "nome": "Refil Tododia Macadâmia",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Macadâmia. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-macadamia.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-limao-siciliano-e-flor-de-gardenia",
+      "nome": "Refil Tododia Limão Siciliano e Flor de Gardênia",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Limão Siciliano e Flor de Gardênia. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-limao-siciliano-e-flor-de-gardenia.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-cereja-negra-e-praline",
+      "nome": "Refil Tododia Cereja Negra e Praliné",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Cereja Negra e Praliné. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-cereja-negra-e-praline.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-cereja-e-avela",
+      "nome": "Refil Tododia Cereja e Avelã",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Cereja e Avelã. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-cereja-e-avela.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-capim-limao-e-hortela",
+      "nome": "Refil Tododia Capim Limão e Hortelã",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Capim Limão e Hortelã. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-capim-limao-e-hortela.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-todanoite-camomila-e-lavanda",
+      "nome": "Refil Tododia Todanoite Camomila e Lavanda",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia Todanoite. Fragrância Camomila e Lavanda. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-todanoite-camomila-e-lavanda.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "refil-tododia-morango-e-baunilha-dourada",
+      "nome": "Refil Tododia Morango e Baunilha Dourada",
+      "marca": "Natura",
+      "categoria": "Refis de hidratante",
+      "preco": 39.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "400 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Refil do creme para o corpo Natura Tododia. Fragrância Morango e Baunilha Dourada. Embalagem de 400 ml.",
+      "imagens": [
+        "img/produtos/refil-tododia-morango-e-baunilha-dourada.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "sabonete-liquido-cremoso-tododia-algodao",
+      "nome": "Sabonete Líquido Cremoso Tododia Algodão",
+      "marca": "Natura",
+      "categoria": "Sabonetes líquidos",
+      "preco": 49.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "300 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Sabonete líquido cremoso para o corpo Natura Tododia. Mantém a pele hidratada e perfumada. Fragrância Algodão. Frasco de 300 ml.",
+      "imagens": [
+        "img/produtos/sabonete-liquido-cremoso-tododia-algodao.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "sabonete-liquido-cremoso-tododia-macadamia",
+      "nome": "Sabonete Líquido Cremoso Tododia Macadâmia",
+      "marca": "Natura",
+      "categoria": "Sabonetes líquidos",
+      "preco": 49.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "300 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Sabonete líquido cremoso para o corpo Natura Tododia. Mantém a pele hidratada e perfumada. Fragrância Macadâmia. Frasco de 300 ml.",
+      "imagens": [
+        "img/produtos/sabonete-liquido-cremoso-tododia-macadamia.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "sabonete-liquido-em-gel-tododia-ameixa-e-flor-de-baunilha",
+      "nome": "Sabonete Líquido em Gel Tododia Ameixa e Flor de Baunilha",
+      "marca": "Natura",
+      "categoria": "Sabonetes líquidos",
+      "preco": 49.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "300 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Sabonete líquido em gel para o corpo Natura Tododia, com fórmula gentil. Fragrância Ameixa e Flor de Baunilha. Frasco de 300 ml.",
+      "imagens": [
+        "img/produtos/sabonete-liquido-em-gel-tododia-ameixa-e-flor-de-baunilha.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "sabonete-liquido-em-gel-tododia-cereja-e-avela",
+      "nome": "Sabonete Líquido em Gel Tododia Cereja e Avelã",
+      "marca": "Natura",
+      "categoria": "Sabonetes líquidos",
+      "preco": 49.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "300 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Sabonete líquido em gel para o corpo Natura Tododia, com fórmula gentil. Fragrância Cereja e Avelã. Frasco de 300 ml.",
+      "imagens": [
+        "img/produtos/sabonete-liquido-em-gel-tododia-cereja-e-avela.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "body-splash-tododia-energia-flor-de-gengibre-e-tangerina",
+      "nome": "Body Splash Tododia Energia Flor de Gengibre e Tangerina",
+      "marca": "Natura",
+      "categoria": "Body splash",
+      "preco": 59.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "200 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Body splash energizante Natura Tododia Energia, com notas frutais e florais. Fragrância Flor de Gengibre e Tangerina. Frasco de 200 ml.",
+      "imagens": [
+        "img/produtos/body-splash-tododia-energia-flor-de-gengibre-e-tangerina.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "body-splash-tododia-caramelo-salgado",
+      "nome": "Body Splash Tododia Caramelo Salgado",
+      "marca": "Natura",
+      "categoria": "Body splash",
+      "preco": 59.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "200 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Body splash Natura Tododia Edição Especial, envolvente, com notas adocicadas gourmand. Fragrância Caramelo Salgado. Frasco de 200 ml.",
+      "imagens": [
+        "img/produtos/body-splash-tododia-caramelo-salgado.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "body-splash-tododia-nectar-de-mel",
+      "nome": "Body Splash Tododia Néctar de Mel",
+      "marca": "Natura",
+      "categoria": "Body splash",
+      "preco": 59.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "200 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Body splash Natura Tododia Edição Especial, quente e delicado. Fragrância Néctar de Mel. Frasco de 200 ml.",
+      "imagens": [
+        "img/produtos/body-splash-tododia-nectar-de-mel.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "protetor-solar-facial-natura-solar-fps-70-pele-normal-a-seca",
+      "nome": "Protetor Solar Facial Natura Solar FPS 70 Pele Normal a Seca",
+      "marca": "Natura",
+      "categoria": "Protetor solar",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "50 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Protetor solar facial Natura Solar FPS 70, para pele normal a seca. Hidratação e proteção UVA/UVB. Bisnaga de 50 ml.",
+      "imagens": [
+        "img/produtos/protetor-solar-facial-natura-solar-fps-70-pele-normal-a-seca.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    },
+    {
+      "id": "protetor-solar-facial-natura-solar-fps-70-pele-mista-a-oleosa",
+      "nome": "Protetor Solar Facial Natura Solar FPS 70 Pele Mista a Oleosa",
+      "marca": "Natura",
+      "categoria": "Protetor solar",
+      "preco": 69.9,
+      "precoAntigo": null,
+      "selo": "",
+      "tamanhos": [
+        {
+          "rotulo": "50 ml",
+          "preco": null
+        }
+      ],
+      "descricao": "Protetor solar facial Natura Solar FPS 70, para pele mista a oleosa. Controle de oleosidade e proteção UVA/UVB. Bisnaga de 50 ml.",
+      "imagens": [
+        "img/produtos/protetor-solar-facial-natura-solar-fps-70-pele-mista-a-oleosa.jpg"
+      ],
+      "ativo": true,
+      "destaque": false
+    }
+  ],
   "logosMarcas": {
     "Natura": "img/marcas/natura.jpg",
     "O Boticário": "img/marcas/o-boticario.jpg",
