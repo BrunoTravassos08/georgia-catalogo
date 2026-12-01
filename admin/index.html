@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/admin.css?v=20261201a">
+  <link rel="stylesheet" href="../assets/admin.css?v=20261201b">
 </head>
 <body>
 
@@ -54,6 +54,7 @@
 
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="produtos" aria-selected="true">Produtos</button>
+      <button role="tab" data-aba="pedidos" aria-selected="false">Pedidos</button>
       <button role="tab" data-aba="topo" aria-selected="false">Destaques do topo</button>
       <button role="tab" data-aba="revistas" aria-selected="false">Revistas</button>
       <button role="tab" data-aba="listas" aria-selected="false">Categorias e marcas</button>
@@ -82,6 +83,30 @@
       </section>
 
       <!-- Destaques do topo -->
+      <section class="aba" id="aba-pedidos" hidden>
+        <div class="cartao trava" id="pedidos-trava">
+          <h2>Pedidos</h2>
+          <p class="dica" id="trava-dica">Os pedidos ficam guardados com senha, porque o site é público e eles têm o nome das clientes.</p>
+          <form id="form-trava" class="trava-form">
+            <label class="campo"><span id="trava-rotulo">Senha dos pedidos</span><input type="password" id="trava-senha" autocomplete="current-password" required minlength="4"></label>
+            <label class="campo" id="trava-conf-campo" hidden><span>Repita a senha</span><input type="password" id="trava-conf" autocomplete="new-password"></label>
+            <label class="check"><input type="checkbox" id="trava-lembrar" checked> Lembrar a senha neste aparelho</label>
+            <p class="erro-msg" id="trava-erro" hidden></p>
+            <button class="btn btn-primario" id="trava-btn">Abrir pedidos</button>
+          </form>
+        </div>
+        <div id="pedidos-painel" hidden>
+          <div class="ped-cabeca">
+            <label class="ped-mes-campo"><span class="vis-oculto">Mês</span><select id="ped-mes" aria-label="Mês"></select></label>
+            <button class="btn btn-primario" id="ped-novo">+ Novo pedido</button>
+          </div>
+          <div class="ped-resumo" id="ped-resumo"></div>
+          <div class="ped-filtros" id="ped-filtros" role="group" aria-label="Filtrar por situação"></div>
+          <ul class="lista ped-lista" id="ped-lista"></ul>
+          <p class="ped-rodape"><button type="button" class="link-btn" id="ped-trancar">Trancar pedidos neste aparelho</button></p>
+        </div>
+      </section>
+
       <section class="aba" id="aba-topo" hidden>
         <form class="cartao" id="form-topo">
           <h2>Destaques do topo</h2>
@@ -146,6 +171,7 @@
           <label class="campo"><span>WhatsApp (com 55 e DDD, só números)</span><input name="whatsapp" inputmode="numeric" required pattern="[0-9]{12,13}" placeholder="5581998051612"></label>
           <label class="campo"><span>WhatsApp como aparece no site</span><input name="whatsappExibicao" placeholder="(81) 99805-1612"></label>
           <label class="campo"><span>Cidade</span><input name="cidade" placeholder="Recife, PE"></label>
+          <label class="campo"><span>Instagram <small>só o nome, sem @</small></span><input name="instagram" placeholder="geolaurent" autocapitalize="off" spellcheck="false"></label>
           <h2 class="sub">Faixa com foto</h2>
           <p class="dica">A faixa com a foto dos perfumes que aparece logo depois do topo do site.</p>
           <label class="interruptor"><input type="checkbox" name="bannerAtivo"><span class="trilho-sw"></span><span>Mostrar a faixa no site</span></label>
@@ -156,6 +182,54 @@
         </form>
       </section>
     </main>
+  </div>
+
+  <!-- Editor de pedido -->
+  <div class="gaveta" id="gaveta-pedido" hidden>
+    <div class="gaveta-fundo" data-fechar-pedido></div>
+    <form class="gaveta-caixa" id="form-pedido" novalidate>
+      <header class="gaveta-topo">
+        <h2 id="ped-titulo">Novo pedido</h2>
+        <button type="button" class="x" data-fechar-pedido aria-label="Fechar">✕</button>
+      </header>
+      <div class="gaveta-corpo">
+        <fieldset class="ped-colar" id="ped-colar-bloco">
+          <legend>Colar do WhatsApp <small>opcional</small></legend>
+          <p class="dica">No WhatsApp, toque e segure a mensagem do pedido, escolha Copiar e cole aqui. Os produtos, as quantidades e os valores são preenchidos sozinhos.</p>
+          <textarea id="ped-colar" rows="4" placeholder="Olá, Georgia! Quero fazer este pedido: ..."></textarea>
+          <button type="button" class="btn btn-leve" id="ped-ler">Preencher com a mensagem</button>
+        </fieldset>
+        <fieldset>
+          <legend>Cliente</legend>
+          <div class="linha-2">
+            <label class="campo"><span>Nome</span><input name="cliente" required maxlength="80" placeholder="Nome da cliente"></label>
+            <label class="campo"><span>Telefone <small>opcional</small></span><input name="telefone" inputmode="tel" maxlength="30" placeholder="(81) 9..."></label>
+          </div>
+          <div class="linha-2">
+            <label class="campo"><span>Data</span><input name="data" type="date" required></label>
+            <label class="campo"><span>Situação</span><select name="status">
+              <option value="novo">Novo (a receber)</option><option value="pago">Pago</option><option value="entregue">Entregue</option><option value="cancelado">Cancelado</option>
+            </select></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Produtos</legend>
+          <div class="ped-itens-cabeca" aria-hidden="true"><span>Produto</span><span>Tam.</span><span>Qtd.</span><span>Valor un.</span><span></span></div>
+          <div id="ped-itens"></div>
+          <button type="button" class="chip" id="ped-add-item">+ Produto</button>
+          <p class="ped-total">Total: <strong id="ped-total">R$ 0,00</strong></p>
+          <label class="check"><input type="checkbox" name="baixa" checked> Dar baixa no estoque <small>(só nos produtos com estoque preenchido)</small></label>
+        </fieldset>
+        <label class="campo"><span>Observação <small>opcional</small></span><textarea name="obs" rows="2" maxlength="300" placeholder="Ex.: entregar sábado, pagou metade no Pix"></textarea></label>
+        <datalist id="ped-produtos"></datalist>
+      </div>
+      <footer class="gaveta-rodape">
+        <button type="button" class="btn btn-perigo" id="ped-excluir">Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-leve" data-fechar-pedido>Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="ped-salvar">Salvar pedido</button>
+      </footer>
+    </form>
   </div>
 
   <!-- Editor de produto -->
@@ -235,7 +309,7 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="../assets/comum.js?v=20261201a"></script>
-  <script src="../assets/admin.js?v=20261201a"></script>
+  <script src="../assets/comum.js?v=20261201b"></script>
+  <script src="../assets/admin.js?v=20261201b"></script>
 </body>
 </html>

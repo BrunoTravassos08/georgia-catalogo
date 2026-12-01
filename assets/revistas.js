@@ -19,6 +19,8 @@
       a.href = linkZap(c.whatsapp, texto);
     });
     const info = [c.cidade, c.whatsappExibicao].filter(Boolean).join(' · ');
+    const ig = (c.instagram || '').replace(/^@/, '').trim();
+    if (ig) { const a = $('#rodape-insta'); a.hidden = false; a.href = 'https://instagram.com/' + encodeURIComponent(ig); a.querySelector('span').textContent = '@' + ig; }
     if (info) $('#rodape-info').textContent = 'Revendedora Natura, O Boticário e Avon · ' + info;
   }
 

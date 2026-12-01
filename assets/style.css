@@ -880,3 +880,9 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   body:has(.sacola-barra:not([hidden])) { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
   .aviso { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
+
+/* Instagram no rodapé e aviso nos esgotados */
+.rodape-insta { display: inline-flex; align-items: center; gap: 6px; }
+.rodape-insta svg { width: 18px; height: 18px; }
+.avise-card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; white-space: nowrap;
+  background: rgba(255, 251, 250, .94); color: var(--amora); font-size: .78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; box-shadow: 0 6px 16px -8px rgba(46, 20, 38, .4); }

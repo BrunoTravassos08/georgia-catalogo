@@ -43,6 +43,8 @@
       $('#banner-botao').href = zapGeral(`Olá, ${c.nome || 'Georgia'}! Vi no site: "${b.titulo}". Pode me ajudar?`);
     }
     const info = [c.cidade, c.whatsappExibicao].filter(Boolean).join(' · ');
+    const ig = (c.instagram || '').replace(/^@/, '').trim();
+    if (ig) { const a = $('#rodape-insta'); a.hidden = false; a.href = 'https://instagram.com/' + encodeURIComponent(ig); a.querySelector('span').textContent = '@' + ig; }
     if (info) $('#rodape-info').textContent = 'Revendedora Natura, O Boticário e Avon · ' + info;
   }
 
@@ -194,7 +196,7 @@
         <button class="card ${esgotado(p) ? 'esgotado' : ''}" data-id="${esc(p.id)}">
           <span class="card-foto">
             ${capa ? `<img src="${esc(img(capa))}" alt="" loading="lazy">` : '<span class="sem-foto">Sem foto</span>'}
-            ${esgotado(p) ? '<span class="selo selo-esgotado">Esgotado</span>' : p.selo ? `<span class="selo ${classeSelo(p)}">${esc(p.selo)}</span>` : ''}
+            ${esgotado(p) ? '<span class="selo selo-esgotado">Esgotado</span><span class="avise-card">Avise-me quando chegar</span>' : p.selo ? `<span class="selo ${classeSelo(p)}">${esc(p.selo)}</span>` : ''}
           </span>
           <span class="card-info">
             <span class="card-marca">${logo(p.marca) ? `<img src="${esc(img(logo(p.marca)))}" alt="">` : ''}${esc(p.marca)}</span>
@@ -279,8 +281,8 @@
     $('.d-qtd').hidden = esgotado(p);
     $('#m-add').hidden = esgotado(p);
     $('.barra-pedido').classList.toggle('so-zap', esgotado(p));
-    $('.zap-longo').textContent = esgotado(p) ? 'Avisar quando chegar' : 'Pedir só este';
-    $('.zap-curto').textContent = esgotado(p) ? 'Avisar' : 'Pedir';
+    $('.zap-longo').textContent = esgotado(p) ? 'Avise-me quando chegar' : 'Pedir só este';
+    $('.zap-curto').textContent = esgotado(p) ? 'Avise-me' : 'Pedir';
     $('#m-marca').textContent = [p.marca, p.categoria].filter(Boolean).join(' · ');
     $('#m-nome').textContent = p.nome;
 
