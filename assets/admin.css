@@ -247,3 +247,7 @@ legend + * { clear: both; }
   .item .estoque-ctrl { margin-left: 104px; }
   .item .interruptor { margin-left: auto; }
 }
+
+/* Promoção e selo na lista */
+.item-preco s { color: var(--tinta-suave, #6E5464); font-weight: 400; margin-right: 2px; }
+.item-selo { display: inline-block; font-style: normal; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: #8A2A55; color: #fff; vertical-align: 1px; }

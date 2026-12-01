@@ -6,14 +6,23 @@
   <title>Georgia · Perfumaria e Lingerie</title>
   <meta name="description" content="Perfumes Natura e O Boticário, lingerie Avon. Escolha seu produto e peça direto pelo WhatsApp com a Georgia.">
   <meta name="theme-color" content="#F6E7E4">
-  <meta property="og:title" content="Georgia · Perfumaria e Lingerie">
-  <meta property="og:description" content="Perfumes Natura e O Boticário, lingerie Avon. Peça pelo WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Georgia G Beauty">
+  <meta property="og:url" content="https://brunotravassos08.github.io/georgia-catalogo/">
+  <meta property="og:title" content="Georgia G Beauty · Natura, O Boticário e Avon">
+  <meta property="og:description" content="Perfumes Natura e O Boticário, lingerie Avon. Monte sua sacola e peça pelo WhatsApp.">
+  <meta property="og:image" content="https://brunotravassos08.github.io/georgia-catalogo/assets/compartilhar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo Georgia G Beauty">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/icone-64.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=20261130n">
+  <link rel="stylesheet" href="assets/style.css?v=20261201a">
 </head>
 <body>
   <header class="topo">
@@ -27,6 +36,9 @@
     <nav class="topo-acoes">
       <a class="link-topo" href="#catalogo">Catálogo</a>
       <a class="link-topo" href="revistas.html">Revistas</a>
+      <button type="button" class="btn-sacola" data-abrir-sacola aria-label="Abrir sacola">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sacola"/></svg><span>Sacola</span><b class="sacola-num" hidden>0</b>
+      </button>
       <a class="btn-zap-mini" data-zap target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zap"/></svg><span>WhatsApp</span>
       </a>
@@ -106,18 +118,18 @@
     <section class="como" aria-labelledby="como-titulo">
       <div class="como-cabeca">
         <h2 id="como-titulo">Como comprar</h2>
-        <p>Sem cadastro e sem carrinho. É só escolher e me chamar.</p>
+        <p>Sem cadastro. Monte sua sacola e me mande o pedido pronto.</p>
       </div>
       <ol class="passos">
         <li>
           <span class="passo-num" aria-hidden="true">1</span>
-          <h3>Escolha o produto</h3>
-          <p>Veja as fotos, a descrição e escolha o tamanho aqui no catálogo.</p>
+          <h3>Monte sua sacola</h3>
+          <p>Veja as fotos, escolha o tamanho e toque em “Adicionar à sacola”. Pode pegar quantos quiser.</p>
         </li>
         <li>
           <span class="passo-num" aria-hidden="true">2</span>
-          <h3>Peça pelo WhatsApp</h3>
-          <p>Toque em “Pedir pelo WhatsApp”. A mensagem já vai pronta com o nome do produto.</p>
+          <h3>Envie pelo WhatsApp</h3>
+          <p>Abra a sacola e toque em “Enviar pedido”. A mensagem vai pronta com os produtos, as quantidades e o total.</p>
         </li>
         <li>
           <span class="passo-num" aria-hidden="true">3</span>
@@ -212,9 +224,13 @@
         </div>
         <div class="barra-pedido">
           <div class="bp-resumo"><strong id="m-bp-preco"></strong><small id="m-bp-info"></small></div>
+          <button type="button" class="btn btn-add" id="m-add">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sacola"/></svg>
+            <span class="add-longo">Adicionar à sacola</span><span class="add-curto">Adicionar</span>
+          </button>
           <a class="btn btn-zap" id="m-zap" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zap"/></svg>
-            <span class="zap-longo">Pedir pelo WhatsApp</span><span class="zap-curto">Pedir</span>
+            <span class="zap-longo">Pedir só este</span><span class="zap-curto">Pedir</span>
           </a>
         </div>
         <button class="btn-compartilhar" id="m-compartilhar">
@@ -229,14 +245,50 @@
     </article>
   </div>
 
+  <!-- Barra da sacola (celular) -->
+  <button type="button" class="sacola-barra" id="sacola-barra" data-abrir-sacola hidden>
+    <span class="sb-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sacola"/></svg><b class="sacola-num">0</b></span>
+    <span class="sb-texto"><strong id="sb-total"></strong><small id="sb-info"></small></span>
+    <span class="sb-ver">Ver sacola</span>
+  </button>
+
+  <!-- Sacola -->
+  <div class="sacola" id="sacola" hidden>
+    <div class="modal-fundo" data-fechar-sacola></div>
+    <aside class="sacola-caixa" role="dialog" aria-modal="true" aria-labelledby="sacola-titulo">
+      <header class="sacola-cabeca">
+        <h2 id="sacola-titulo">Sua sacola</h2>
+        <button type="button" class="modal-fechar" data-fechar-sacola aria-label="Fechar sacola">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <ul class="sacola-itens" id="sacola-itens"></ul>
+      <div class="sacola-vazia" id="sacola-vazia">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sacola"/></svg>
+        <p>Sua sacola está vazia.</p>
+        <button type="button" class="btn btn-contorno" data-fechar-sacola data-ir-catalogo>Ver produtos</button>
+      </div>
+      <footer class="sacola-rodape" id="sacola-rodape">
+        <div class="sacola-total"><span id="sacola-qtd"></span><strong id="sacola-total"></strong></div>
+        <p class="sacola-obs" id="sacola-obs" hidden>Itens sem preço: a Georgia te passa o valor no WhatsApp.</p>
+        <label class="sacola-nome"><span>Seu nome <small>opcional</small></span><input id="sacola-nome" autocomplete="name" maxlength="60" placeholder="Como posso te chamar?"></label>
+        <a class="btn btn-zap" id="sacola-enviar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zap"/></svg>Enviar pedido pelo WhatsApp
+        </a>
+        <button type="button" class="sacola-limpar" id="sacola-limpar">Esvaziar sacola</button>
+      </footer>
+    </aside>
+  </div>
+
   <div class="aviso" id="aviso" role="status" hidden></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-zap" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></symbol>
+    <symbol id="i-sacola" viewBox="0 0 24 24"><path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></symbol>
   </svg>
 
-  <script src="assets/comum.js?v=20261130n"></script>
-  <script src="assets/efeitos.js?v=20261130n"></script>
-  <script src="assets/app.js?v=20261130n"></script>
+  <script src="assets/comum.js?v=20261201a"></script>
+  <script src="assets/efeitos.js?v=20261201a"></script>
+  <script src="assets/app.js?v=20261201a"></script>
 </body>
 </html>

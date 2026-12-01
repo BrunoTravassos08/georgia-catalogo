@@ -39,5 +39,22 @@ window.Comum = (() => {
     return precos.length ? Math.min(...precos) : null;
   }
 
-  return { preco, esc, img, linkZap, slug, semAcento, precoBase };
+  // Sacola guardada no navegador da cliente: [{ id, tam, qtd }]
+  const CHAVE_SACOLA = 'georgia-sacola';
+  function lerSacola() {
+    try { const v = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (_) { return []; }
+  }
+  function salvarSacola(itens) {
+    try { localStorage.setItem(CHAVE_SACOLA, JSON.stringify(itens)); } catch (_) {}
+  }
+  function contarSacola(itens = lerSacola()) {
+    return itens.reduce((n, i) => n + (i.qtd || 0), 0);
+  }
+  // Mostra o número de itens nos botões de sacola da página
+  function marcarSacola(n = contarSacola()) {
+    document.querySelectorAll('.sacola-num').forEach(b => { b.textContent = n; b.hidden = !n; });
+  }
+
+  return { preco, esc, img, linkZap, slug, semAcento, precoBase, lerSacola, salvarSacola, contarSacola, marcarSacola };
 })();

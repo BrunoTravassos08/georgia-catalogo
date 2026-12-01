@@ -250,7 +250,7 @@
     const todos = dados.produtos;
     const lista = todos.filter(p =>
       (!termo || semAcento(`${p.nome} ${p.marca} ${p.categoria}`).includes(termo)) &&
-      (!st || (st === 'ativo') === (p.ativo !== false)));
+      (!st || (st === 'promo' ? (p.precoAntigo > p.preco || !!p.selo) : (st === 'ativo') === (p.ativo !== false))));
     const ativos = todos.filter(p => p.ativo !== false).length;
     const zerados = todos.filter(p => p.estoque === 0).length;
     $('#resumo').textContent = `${todos.length} produtos cadastrados, ${ativos} ativos no site${zerados ? `, ${zerados} esgotado${zerados > 1 ? 's' : ''}` : ''}.`;
@@ -263,7 +263,7 @@
           <span class="item-texto">
             <strong>${esc(p.nome)}</strong>
             <span>${esc([p.marca, p.categoria].filter(Boolean).join(' · '))}</span>
-            <span class="item-preco">${preco(p.preco)}${(p.tamanhos || []).length ? ' · ' + p.tamanhos.map(t => esc(t.rotulo)).join(', ') : ''}</span>
+            <span class="item-preco">${p.precoAntigo > p.preco ? `<s>${preco(p.precoAntigo)}</s> ` : ''}${preco(p.preco)}${(p.tamanhos || []).length ? ' · ' + p.tamanhos.map(t => esc(t.rotulo)).join(', ') : ''}${p.selo ? ` <em class="item-selo">${esc(p.selo)}</em>` : ''}</span>
           </span>
         </button>
         <div class="estoque-ctrl ${p.estoque === 0 ? 'zerado' : ''}" role="group" aria-label="Estoque de ${esc(p.nome)}" title="Unidades em estoque">

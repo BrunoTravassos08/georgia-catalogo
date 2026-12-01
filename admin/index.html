@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/admin.css?v=20261130n">
+  <link rel="stylesheet" href="../assets/admin.css?v=20261201a">
 </head>
 <body>
 
@@ -69,6 +69,7 @@
             <option value="">Todos</option>
             <option value="ativo">Só ativos</option>
             <option value="inativo">Só inativos</option>
+            <option value="promo">Em promoção ou com selo</option>
           </select>
           <button class="btn btn-primario" id="novo">+ Novo produto</button>
           <button class="btn btn-perigo" id="excluir-lote" disabled>Excluir selecionados</button>
@@ -142,8 +143,8 @@
         <form class="cartao form-config" id="form-config">
           <h2>Contato e informações</h2>
           <label class="campo"><span>Nome que aparece no site</span><input name="nome" required></label>
-          <label class="campo"><span>WhatsApp (com 55 e DDD, só números)</span><input name="whatsapp" inputmode="numeric" required pattern="[0-9]{12,13}" placeholder="558198051612"></label>
-          <label class="campo"><span>WhatsApp como aparece no site</span><input name="whatsappExibicao" placeholder="(81) 9805-1612"></label>
+          <label class="campo"><span>WhatsApp (com 55 e DDD, só números)</span><input name="whatsapp" inputmode="numeric" required pattern="[0-9]{12,13}" placeholder="5581998051612"></label>
+          <label class="campo"><span>WhatsApp como aparece no site</span><input name="whatsappExibicao" placeholder="(81) 99805-1612"></label>
           <label class="campo"><span>Cidade</span><input name="cidade" placeholder="Recife, PE"></label>
           <h2 class="sub">Faixa com foto</h2>
           <p class="dica">A faixa com a foto dos perfumes que aparece logo depois do topo do site.</p>
@@ -219,7 +220,7 @@
           <label class="check check-destaque"><input type="checkbox" name="destaque"> Mostrar entre os primeiros do catálogo</label>
         </div>
         <datalist id="selos">
-          <option value="Promoção"><option value="Novidade"><option value="Mais vendido"><option value="Black Friday"><option value="Últimas unidades"><option value="Presente">
+          <option value="Promoção"><option value="Novidade"><option value="Lançamento"><option value="Mais vendido"><option value="Black Friday"><option value="Últimas unidades"><option value="Presente">
         </datalist>
       </div>
 
@@ -234,7 +235,7 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 
-  <script src="../assets/comum.js?v=20261130n"></script>
-  <script src="../assets/admin.js?v=20261130n"></script>
+  <script src="../assets/comum.js?v=20261201a"></script>
+  <script src="../assets/admin.js?v=20261201a"></script>
 </body>
 </html>

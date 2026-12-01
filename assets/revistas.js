@@ -80,4 +80,5 @@
   const topo = $('.topo');
   addEventListener('scroll', () => topo.classList.toggle('rolado', scrollY > 10), { passive: true });
   carregar();
+  window.Comum.marcarSacola();
 })();

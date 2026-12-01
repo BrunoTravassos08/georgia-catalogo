@@ -1,5 +1,5 @@
 (() => {
-  const { preco, esc, img, linkZap, semAcento, precoBase, slug } = window.Comum;
+  const { preco, esc, img, linkZap, semAcento, precoBase, slug, lerSacola, salvarSacola, contarSacola, marcarSacola } = window.Comum;
   const $ = s => document.querySelector(s);
 
   let dados = { config: {}, marcas: [], categorias: [], produtos: [] };
@@ -23,6 +23,7 @@
     montarVitrine();
     montarFiltros();
     renderizar();
+    limparSacola();
     abrirPeloEndereco();
   }
 
@@ -64,7 +65,7 @@
       <button class="vitrine-item v${i}${i === 1 ? ' top1' : ''}" data-id="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">
         ${i === 1 ? '<span class="selo-top">Top 1</span>' : ''}
         <img src="${esc(img(p.imagens[0]))}" alt="" loading="eager">
-        <span class="vitrine-legenda"><em>${esc(p.marca)}</em>${esc(p.nome)}${i === 1 && valor != null ? `<b>${preco(valor)}</b>` : ''}</span>
+        <span class="vitrine-legenda"><em>${esc(p.marca)}</em>${esc(p.nome)}${i === 1 && valor != null ? `<b>${emPromo(p) ? `<s>${preco(p.precoAntigo)}</s> ` : ''}${preco(valor)}</b>` : ''}</span>
       </button>`;
     }).join('');
     $('#vitrine').querySelectorAll('button').forEach(b => b.addEventListener('click', () => abrir(b.dataset.id)));
@@ -82,8 +83,11 @@
       `<button type="button" data-marca="${esc(m)}" title="Ver produtos ${esc(m)}"><img src="${esc(img(logo(m)))}" alt="${esc(m)}"></button>`).join('');
 
     const catsUsadas = (dados.categorias || []).filter(c => produtos.some(p => p.categoria === c));
-    $('#filtro-categorias').innerHTML = ['', ...catsUsadas].map(c =>
-      `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${filtro.categoria === c}">${c ? esc(c) : 'Tudo'}</button>`).join('');
+    const especiais = Object.entries(ESPECIAIS).filter(([, e]) => produtos.some(e.teste));
+    $('#filtro-categorias').innerHTML =
+      `<button type="button" class="chip" data-cat="" aria-pressed="${filtro.categoria === ''}">Tudo</button>` +
+      especiais.map(([k, e]) => `<button type="button" class="chip chip-especial chip-${k.slice(2)}" data-cat="${k}" aria-pressed="${filtro.categoria === k}">${e.rotulo}</button>`).join('') +
+      catsUsadas.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${filtro.categoria === c}">${esc(c)}</button>`).join('');
   }
 
   $('#filtro-marcas').addEventListener('click', e => {
@@ -117,12 +121,21 @@
     montarFiltros(); renderizar();
   });
 
+  /* ---------- Promoções e novidades ---------- */
+  const emPromo = p => typeof p.precoAntigo === 'number' && typeof p.preco === 'number' && p.precoAntigo > p.preco;
+  const ehNovo = p => /novidade|lan[çc]amento|novo/i.test(p.selo || '');
+  const ESPECIAIS = {
+    __promo: { rotulo: 'Promoções', teste: p => emPromo(p) || /promo|black|oferta|desconto/i.test(p.selo || '') },
+    __novo: { rotulo: 'Novidades', teste: ehNovo },
+  };
+  const classeSelo = p => ehNovo(p) ? 'selo-novo' : /promo|black|oferta|desconto/i.test(p.selo || '') ? 'selo-promo' : '';
+
   /* ---------- Grade de produtos ---------- */
   function filtrar() {
     const termo = semAcento(filtro.busca.trim());
     let lista = produtos.filter(p =>
       (!filtro.marca || p.marca === filtro.marca) &&
-      (!filtro.categoria || p.categoria === filtro.categoria) &&
+      (!filtro.categoria || (ESPECIAIS[filtro.categoria] ? ESPECIAIS[filtro.categoria].teste(p) : p.categoria === filtro.categoria)) &&
       (!termo || semAcento([p.nome, p.marca, p.categoria, p.descricao].join(' ')).includes(termo)));
     const pb = p => precoBase(p) ?? Infinity;
     const ord = {
@@ -146,7 +159,7 @@
     const base = precoBase(p);
     if (base == null) return '<span class="preco-atual">Consulte</span>';
     const aPartir = distintos.size > 1 ? '<small>a partir de</small> ' : '';
-    const antigo = p.precoAntigo && distintos.size <= 1 ? ` <s>${preco(p.precoAntigo)}</s>` : '';
+    const antigo = emPromo(p) && distintos.size <= 1 ? ` <s>${preco(p.precoAntigo)}</s> <span class="desconto">-${Math.round((1 - p.preco / p.precoAntigo) * 100)}%</span>` : '';
     return `<span class="preco-atual">${aPartir}${preco(base)}</span>${antigo}`;
   }
 
@@ -181,7 +194,7 @@
         <button class="card ${esgotado(p) ? 'esgotado' : ''}" data-id="${esc(p.id)}">
           <span class="card-foto">
             ${capa ? `<img src="${esc(img(capa))}" alt="" loading="lazy">` : '<span class="sem-foto">Sem foto</span>'}
-            ${esgotado(p) ? '<span class="selo selo-esgotado">Esgotado</span>' : p.selo ? `<span class="selo">${esc(p.selo)}</span>` : ''}
+            ${esgotado(p) ? '<span class="selo selo-esgotado">Esgotado</span>' : p.selo ? `<span class="selo ${classeSelo(p)}">${esc(p.selo)}</span>` : ''}
           </span>
           <span class="card-info">
             <span class="card-marca">${logo(p.marca) ? `<img src="${esc(img(logo(p.marca)))}" alt="">` : ''}${esc(p.marca)}</span>
@@ -257,14 +270,16 @@
     const selo = $('#m-selo');
     const seloTexto = esgotado(p) ? 'Esgotado' : p.selo;
     selo.hidden = !seloTexto; selo.textContent = seloTexto || '';
-    selo.classList.toggle('selo-esgotado', esgotado(p));
+    selo.className = 'selo ' + (esgotado(p) ? 'selo-esgotado' : classeSelo(p));
     const est = $('#m-estoque');
     est.hidden = !temEstoque(p);
     est.textContent = esgotado(p) ? 'Esgotado no momento. Me chame que eu aviso quando chegar.' : temEstoque(p) ? unidades(p.estoque) : '';
     est.classList.toggle('pouco', temEstoque(p) && p.estoque <= 3);
     est.classList.toggle('zerado', esgotado(p));
     $('.d-qtd').hidden = esgotado(p);
-    $('.zap-longo').textContent = esgotado(p) ? 'Avisar quando chegar' : 'Pedir pelo WhatsApp';
+    $('#m-add').hidden = esgotado(p);
+    $('.barra-pedido').classList.toggle('so-zap', esgotado(p));
+    $('.zap-longo').textContent = esgotado(p) ? 'Avisar quando chegar' : 'Pedir só este';
     $('.zap-curto').textContent = esgotado(p) ? 'Avisar' : 'Pedir';
     $('#m-marca').textContent = [p.marca, p.categoria].filter(Boolean).join(' · ');
     $('#m-nome').textContent = p.nome;
@@ -434,6 +449,7 @@
     const m = location.hash.match(/^#p=(.+)$/);
     if (m) abrir(decodeURIComponent(m[1]), { atualizarEndereco: false });
     else fechar({ voltar: false });
+    if (location.hash === '#sacola' && sacolaEl.hidden) abrirSacola();
   }
   window.addEventListener('popstate', abrirPeloEndereco);
 
@@ -489,6 +505,172 @@
       y0 = null; arrastando = false;
     });
   })();
+
+  /* ---------- Sacola ---------- */
+  let sacola = lerSacola();
+  const sacolaEl = $('#sacola');
+  let focoSacola = null;
+
+  const acharProduto = id => produtos.find(p => p.id === id);
+  function valorItem(p, tam) {
+    const t = (p.tamanhos || []).find(x => x.rotulo === tam);
+    const v = typeof t?.preco === 'number' ? t.preco : p.preco;
+    return typeof v === 'number' ? v : null;
+  }
+  const limite = p => temEstoque(p) ? Math.max(0, Math.min(99, p.estoque)) : 99;
+
+  // Tira da sacola o que saiu do catálogo ou esgotou, e respeita o estoque
+  function limparSacola() {
+    sacola = sacola.map(i => {
+      const p = acharProduto(i.id);
+      return p ? { ...i, qtd: Math.min(i.qtd, limite(p)) } : null;
+    }).filter(i => i && i.qtd > 0);
+    gravarSacola();
+    if (location.hash === '#sacola') abrirSacola();
+  }
+  function gravarSacola() {
+    salvarSacola(sacola);
+    marcarSacola(contarSacola(sacola));
+    atualizarBarraSacola();
+    if (!sacolaEl.hidden) renderSacola();
+  }
+
+  function totais() {
+    let total = 0, semPreco = 0;
+    sacola.forEach(i => {
+      const p = acharProduto(i.id); if (!p) return;
+      const v = valorItem(p, i.tam);
+      if (v == null) semPreco++; else total += v * i.qtd;
+    });
+    return { total, semPreco, qtd: contarSacola(sacola) };
+  }
+  const itensTexto = n => n === 1 ? '1 item' : `${n} itens`;
+
+  function atualizarBarraSacola() {
+    const { total, qtd } = totais();
+    $('#sacola-barra').hidden = !qtd || !produtos.length;
+    $('#sb-total').textContent = total ? preco(total) : 'Sacola';
+    $('#sb-info').textContent = itensTexto(qtd);
+  }
+
+  function adicionarSacola(p, tam, n) {
+    const ja = sacola.find(i => i.id === p.id && i.tam === tam);
+    const max = limite(p);
+    if (ja) ja.qtd = Math.min(max, ja.qtd + n);
+    else sacola.push({ id: p.id, tam, qtd: Math.min(max, n) });
+    gravarSacola();
+    document.querySelectorAll('.btn-sacola, .sacola-barra .sb-icone').forEach(b => {
+      b.classList.remove('pulou'); void b.offsetWidth; b.classList.add('pulou');
+    });
+  }
+
+  $('#m-add').addEventListener('click', () => {
+    if (!atual || esgotado(atual)) return;
+    const t = (atual.tamanhos || [])[tamIdx];
+    adicionarSacola(atual, t?.rotulo || '', qtd);
+    fechar();
+    avisar(qtd > 1 ? `${qtd} unidades na sacola` : 'Adicionado à sacola');
+  });
+
+  function renderSacola() {
+    const lista = $('#sacola-itens');
+    const vazia = !sacola.length;
+    $('#sacola-vazia').hidden = !vazia;
+    $('#sacola-rodape').hidden = vazia;
+    lista.innerHTML = sacola.map((i, k) => {
+      const p = acharProduto(i.id); if (!p) return '';
+      const v = valorItem(p, i.tam);
+      return `
+      <li class="s-item" data-k="${k}">
+        <span class="s-foto">${p.imagens?.[0] ? `<img src="${esc(img(p.imagens[0]))}" alt="">` : ''}</span>
+        <span class="s-texto">
+          <strong>${esc(p.nome)}</strong>
+          <small>${esc([p.marca, i.tam].filter(Boolean).join(' · '))}</small>
+          <span class="s-linha">
+            <span class="qtd qtd-mini" role="group" aria-label="Quantidade de ${esc(p.nome)}">
+              <button type="button" data-s="-1" aria-label="Diminuir">−</button>
+              <output>${i.qtd}</output>
+              <button type="button" data-s="1" aria-label="Aumentar" ${i.qtd >= limite(p) ? 'disabled' : ''}>+</button>
+            </span>
+            <b>${v == null ? 'Consulte' : preco(v * i.qtd)}</b>
+          </span>
+        </span>
+        <button type="button" class="s-tirar" data-tirar aria-label="Tirar ${esc(p.nome)} da sacola">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5a1 1 0 0 0 1 .9h6a1 1 0 0 0 1-.9L17 7"/></svg>
+        </button>
+      </li>`;
+    }).join('');
+    const { total, semPreco, qtd } = totais();
+    $('#sacola-qtd').textContent = itensTexto(qtd);
+    $('#sacola-total').textContent = preco(total) || 'R$ 0,00';
+    $('#sacola-obs').hidden = !semPreco;
+    $('#sacola-enviar').href = linkZap(dados.config?.whatsapp, mensagemPedido());
+  }
+
+  function mensagemPedido() {
+    const nomeLoja = dados.config?.nome || 'Georgia';
+    const linhas = [`Olá, ${nomeLoja}! Quero fazer este pedido:`, ''];
+    sacola.forEach((i, k) => {
+      const p = acharProduto(i.id); if (!p) return;
+      const v = valorItem(p, i.tam);
+      linhas.push(`${k + 1}. *${p.nome}*${i.tam ? ` (${i.tam})` : ''}, ${p.marca}`);
+      linhas.push(v == null ? `   ${i.qtd} un., valor a consultar` : i.qtd > 1 ? `   ${i.qtd} × ${preco(v)} = ${preco(v * i.qtd)}` : `   1 un., ${preco(v)}`);
+    });
+    const { total, semPreco } = totais();
+    linhas.push('', `*Total: ${preco(total)}*${semPreco ? ' + itens a consultar' : ''}`);
+    const nome = $('#sacola-nome').value.trim();
+    if (nome) linhas.push('', `Meu nome: ${nome}`);
+    return linhas.join('\n');
+  }
+
+  $('#sacola-itens').addEventListener('click', e => {
+    const li = e.target.closest('.s-item'); if (!li) return;
+    const k = +li.dataset.k, item = sacola[k];
+    const passo = e.target.closest('[data-s]');
+    if (passo) {
+      const p = acharProduto(item.id);
+      item.qtd = Math.min(limite(p), item.qtd + +passo.dataset.s);
+      if (item.qtd <= 0) sacola.splice(k, 1);
+    } else if (e.target.closest('[data-tirar]')) sacola.splice(k, 1);
+    else return;
+    gravarSacola();
+  });
+  try { $('#sacola-nome').value = localStorage.getItem('georgia-nome') || ''; } catch (_) {}
+  $('#sacola-nome').addEventListener('input', e => {
+    try { localStorage.setItem('georgia-nome', e.target.value.trim()); } catch (_) {}
+    $('#sacola-enviar').href = linkZap(dados.config?.whatsapp, mensagemPedido());
+  });
+  $('#sacola-limpar').addEventListener('click', () => {
+    if (!confirm('Tirar todos os produtos da sacola?')) return;
+    sacola = []; gravarSacola();
+  });
+
+  function abrirSacola() {
+    if (!modal.hidden) fechar({ voltar: false });
+    focoSacola = document.activeElement;
+    $('#aviso').hidden = true;
+    renderSacola();
+    sacolaEl.hidden = false;
+    document.body.classList.add('travado');
+    requestAnimationFrame(() => sacolaEl.classList.add('aberto'));
+    sacolaEl.querySelector('.modal-fechar').focus({ preventScroll: true });
+  }
+  function fecharSacola() {
+    if (sacolaEl.hidden) return;
+    sacolaEl.classList.remove('aberto');
+    document.body.classList.remove('travado');
+    setTimeout(() => { sacolaEl.hidden = true; }, reduzMovimento ? 0 : 260);
+    if (location.hash === '#sacola') history.replaceState({}, '', location.pathname + location.search);
+    focoSacola?.focus?.({ preventScroll: true });
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-abrir-sacola]')) { e.preventDefault(); abrirSacola(); return; }
+    const f = e.target.closest('[data-fechar-sacola]'); if (!f) return;
+    fecharSacola();
+    if (f.hasAttribute('data-ir-catalogo')) $('#catalogo').scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sacolaEl.hidden) fecharSacola(); });
+  marcarSacola(contarSacola(sacola));
 
   let tAviso;
   function avisar(t) {
